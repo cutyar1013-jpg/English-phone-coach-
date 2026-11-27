@@ -79,7 +79,11 @@ export async function POST(req: Request) {
     // that scenario, trimmed hard, and never fed to Whisper as a prompt.
     const referenceText =
       scenario.id === "read_aloud" && typeof payload.referenceText === "string"
-        ? payload.referenceText.replace(/\s+/g, " ").trim().slice(0, 4000)
+        ? payload.referenceText
+            .replace(/[ \t]+/g, " ")
+            .replace(/\n{3,}/g, "\n\n")
+            .trim()
+            .slice(0, 4000)
         : "";
     const textModel = payload.models?.text?.trim() || process.env.OPENAI_TEXT_MODEL || "gpt-4o";
     const transcribeModel =

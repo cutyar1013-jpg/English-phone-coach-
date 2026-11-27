@@ -285,6 +285,8 @@ $ npm run build         →  ✓ Compiled successfully
 
 브라우저(390×844 iPhone 뷰포트)에서 확인한 항목: 통화 화면 렌더, 시나리오/설정/리뷰 시트, 세션 복원, 단어별 점수→음소 펼침, 콘솔 에러 0건.
 
+**지문 낭독 모드(추가)**: 목(mock) OpenAI로 `/api/coach` 전 구간을 통과시켜 확인 — 지문이 시스템 프롬프트와 유저 턴에 들어가고, `miscues`가 파싱되어 응답에 실려 오며, Whisper에는 지문이 아닌 일반 힌트만 전달됩니다(오발음 자동 보정 방지). 그 외 시나리오에 `referenceText`를 넣어도 무시됩니다. 실제 Vercel 배포본에서 📖 Read Aloud 선택 → 지문 카드 표시 · Listen · Next passage · 접기/펼치기까지 확인했습니다.
+
 ---
 
 © Echo — personal use. OpenAI · Azure 약관을 따릅니다.
