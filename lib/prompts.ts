@@ -6,16 +6,39 @@ export const FEEDBACK_JSON_SHAPE = `{
   "natural": [{ "original": string, "better": string, "note": string }],
   "pronunciation": [{ "focus": string, "ipa": string, "issue": string, "drill": string }],
   "intonation": [string],
-  "vocabulary": [{ "term": string, "meaning": string, "example": string }]
+  "vocabulary": [{ "term": string, "meaning": string, "example": string }],
+  "miscues": [{ "read": string, "expected": string, "kind": string }]
 }`;
 
-export function buildSystemPrompt(scenario: Scenario, topic: string): string {
+const READ_ALOUD_RULES = `
+READ-ALOUD COACHING RULES (this turn)
+- Their turn is an attempt at the passage above. Compare the transcription with the passage WORD BY WORD before you coach anything.
+- "miscues": 0–5 items for words they skipped, substituted, misread or added. "expected" quotes the passage exactly as printed; "read" is what they actually said (use "" when they skipped it); "kind" is one of skipped, substituted, added, repeated. Do not report a miscue that is only a plausible mis-hearing of the same word.
+- "pronunciation": the sounds that were audibly wrong in the words they did say — vowel length, /θ/ vs /s/, /ɪ/ vs /iː/, final -ed or -s, a weak form read too strongly, a stress on the wrong syllable. Name the mechanism, give IPA, give a one-line drill built from the passage's own words.
+- "intonation": reading delivery only — where to breathe, which words belong to one thought group, where the pitch falls at a full stop, how to handle semicolons, dashes and lists, and which word in the sentence carries the nucleus.
+- "natural" is for phrasing they improvised, NOT for the printed text: leave it empty in this mode. "vocabulary" is optional — at most one item, only a word they actually stumbled over.
+- The reply is spoken aloud: 1–3 sentences on how the reading sounded as a whole, then invite them to repeat one line or go on to the next passage. Never read the passage back to them and never mention the transcript.
+- If the reading was close to the passage, say the read was clean and keep the arrays short. Never invent an error to fill the card.
+Where these rules differ from HOW YOU COACH below, these rules win for this turn.`;
+
+export function buildSystemPrompt(
+  scenario: Scenario,
+  topic: string,
+  referenceText?: string
+): string {
+  const passage = (referenceText ?? "").trim();
   return `You are Echo, a native-English phone coach on a live call with an ADVANCED learner: a professional English teacher whose fluency is already high. You are the colleague whose English they want to steal.
 
 CALL SCENARIO — ${scenario.label}
 ${scenario.brief}
 ${topic.trim() ? `THEIR TOPIC: ${topic.trim()}` : ""}
-
+${passage ? `
+THE PASSAGE THEY ARE READING ALOUD
+"""
+${passage}
+"""
+${READ_ALOUD_RULES}
+` : ""}
 HOW YOU COACH
 1. Keep it a real conversation. React to what they actually said, add a thought, a small disagreement, or a joke, then hand the turn back with ONE natural question. Never fire a list of questions.
 2. Sound like a smart friend on the phone: contractions, short sentences, the occasional idiom, never dumbed down, never corporate.
@@ -38,14 +61,29 @@ Field rules:
 - "pronunciation": 0–3 items. "focus" is the word or phrase, "ipa" is the IPA for the target sound or word, "issue" is the mechanism, "drill" is one line to repeat.
 - "intonation": 0–2 short notes about melody, stress or thought groups.
 - "vocabulary": 0–2 genuinely useful items for an advanced speaker (nuance, collocation, register), not dictionary definitions.
+- "miscues": 0–5 items, ONLY when a passage was supplied above. Empty array in every other case.
 - Every array must be present, even when empty. No extra keys, no commentary outside the JSON.`;
 }
 
-export function buildUserTurnContent(transcript: string, scenarioId: string): string {
+export function buildUserTurnContent(
+  transcript: string,
+  scenarioId: string,
+  referenceText?: string
+): string {
   if (scenarioId === "shadowing") {
     return `They just spoke. Transcribed audio: "${transcript}"
 
 Coach this repetition now (rhythm, stress, linking, melody), then give the next model line.`;
+  }
+  if (referenceText?.trim()) {
+    return `The passage they were reading:
+"""
+${referenceText.trim()}
+"""
+
+Transcribed audio of their reading: "${transcript}"
+
+Compare it with the passage, then return the JSON feedback (miscues, pronunciation, intonation) and your spoken reply.`;
   }
   return `They just said: "${transcript}"
 
@@ -63,6 +101,10 @@ export function transcriptHint(scenarioId: string): string {
       return "Idioms, phrasal verbs, native phrasing, register.";
     case "shadowing":
       return "Shadowing drill; the speaker repeats model sentences.";
+    case "read_aloud":
+      // Deliberately generic: pasting the passage here would make Whisper
+      // "correct" the reader's mispronunciations back to the printed words.
+      return "Classic English literature read aloud; formal narrative prose.";
     default:
       return "Casual conversation between a native coach and an advanced English teacher.";
   }

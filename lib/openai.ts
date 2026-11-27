@@ -1,5 +1,6 @@
 import type {
   CoachFeedback,
+  Miscue,
   PhraseUpgrade,
   PronunciationTip,
   VocabNote,
@@ -167,12 +168,27 @@ export function normalizeFeedback(raw: unknown): CoachFeedback {
         .slice(0, 2)
     : [];
 
+  const miscues: Miscue[] = Array.isArray(obj.miscues)
+    ? obj.miscues
+        .map((item) => {
+          const it = (item ?? {}) as Record<string, unknown>;
+          return {
+            read: str(it.read),
+            expected: str(it.expected),
+            kind: str(it.kind).toLowerCase(),
+          };
+        })
+        .filter((it) => it.expected.length > 0 || it.read.length > 0)
+        .slice(0, 5)
+    : [];
+
   return {
     headline: str(obj.headline),
     natural,
     pronunciation,
     intonation: strArray(obj.intonation).slice(0, 2),
     vocabulary,
+    miscues,
   };
 }
 

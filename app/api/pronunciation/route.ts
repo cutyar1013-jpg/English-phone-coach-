@@ -32,7 +32,8 @@ export async function POST(req: Request) {
 
     const form = await req.formData();
     const audio = form.get("audio");
-    const text = String(form.get("text") ?? "").slice(0, 2000);
+    const text = String(form.get("text") ?? "").slice(0, 4000);
+    const miscue = String(form.get("miscue") ?? "") === "true";
 
     if (!(audio instanceof File) || audio.size === 0) {
       return NextResponse.json(
@@ -52,7 +53,7 @@ export async function POST(req: Request) {
     }
 
     const wav = Buffer.from(await audio.arrayBuffer());
-    const assessment = await assessPronunciation({ key, region, wav, referenceText: text });
+    const assessment = await assessPronunciation({ key, region, wav, referenceText: text, miscue });
 
     return NextResponse.json({ ok: true, assessment }, { headers: NO_STORE });
   } catch (err) {

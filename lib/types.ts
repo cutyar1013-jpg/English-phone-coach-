@@ -3,6 +3,7 @@ export type ScenarioId =
   | "native-nuance"
   | "teaching"
   | "shadowing"
+  | "read_aloud"
   | "custom";
 
 export interface Scenario {
@@ -35,12 +36,24 @@ export interface VocabNote {
   example?: string;
 }
 
+/** A word the reader got wrong against the printed passage (Read Aloud mode). */
+export interface Miscue {
+  /** what they actually said — empty when they skipped the word */
+  read: string;
+  /** the word(s) in the passage */
+  expected: string;
+  /** skipped | substituted | added | repeated */
+  kind?: string;
+}
+
 export interface CoachFeedback {
   headline?: string;
   natural: PhraseUpgrade[];
   pronunciation: PronunciationTip[];
   intonation: string[];
   vocabulary: VocabNote[];
+  /** only filled in Read Aloud mode */
+  miscues: Miscue[];
 }
 
 export interface PhonemeScore {
@@ -77,6 +90,9 @@ export interface Turn {
   feedback?: CoachFeedback;
   /** Azure pronunciation assessment (per user turn, optional) */
   assessment?: PronunciationAssessment | null;
+  /** the literature passage this turn was read from (Read Aloud mode) */
+  referenceText?: string;
+  referenceTitle?: string;
   /** ephemeral object URL for coach speech — never persisted */
   audioUrl?: string;
   /** true when the browser blocked autoplay and the user must tap */
@@ -92,6 +108,8 @@ export interface CoachPayload {
   models: { text: string; transcribe: string; tts: string };
   durationSec: number;
   azure: { enabled: boolean };
+  /** Read Aloud: the passage the learner was reading, word for word */
+  referenceText?: string;
 }
 
 export interface CoachResponse {
@@ -121,4 +139,5 @@ export const EMPTY_FEEDBACK: CoachFeedback = {
   pronunciation: [],
   intonation: [],
   vocabulary: [],
+  miscues: [],
 };

@@ -10,6 +10,7 @@ import {
   type LevelMeter,
 } from "@/lib/audio";
 import { base64ToBlob, countWords, formatClock, formatDuration, uid } from "@/lib/format";
+import { PASSAGES, passageAt, passageText } from "@/lib/passages";
 import { getScenario, SCENARIOS } from "@/lib/scenarios";
 import {
   DEFAULT_SETTINGS,
@@ -31,6 +32,7 @@ import AudioVisualizer from "./AudioVisualizer";
 import CoachAvatar from "./CoachAvatar";
 import FeedbackCard from "./FeedbackCard";
 import MicButton from "./MicButton";
+import PassageCard from "./PassageCard";
 import ReviewSheet from "./ReviewSheet";
 import ScenarioSheet from "./ScenarioSheet";
 import SettingsSheet from "./SettingsSheet";
@@ -61,6 +63,16 @@ const HINTS: Record<CallStatus, string> = {
   speaking: "Tap the mic to jump in",
 };
 
+const READ_ALOUD_STATUS: Record<CallStatus, string> = {
+  idle: "Tap the mic and read the passage aloud",
+  ready: "Read the passage · tap again when you finish",
+  recording: "Reading — tap to send",
+  processing: "Checking every word against the text",
+  speaking: "Coach is talking — tap the mic to cut in",
+};
+
+const PASSAGE_KEY = "echo.passage.v1";
+
 export default function CoachApp() {
   const [settings, setSettings] = useState<AppSettings>(DEFAULT_SETTINGS);
   const [turns, setTurns] = useState<Turn[]>([]);
@@ -77,6 +89,14 @@ export default function CoachApp() {
   const [keyMissing, setKeyMissing] = useState(false);
   const [recheckBusyId, setRecheckBusyId] = useState<string | null>(null);
   const [secureContext, setSecureContext] = useState(true);
+  const [passageIndex, setPassageIndex] = useState(0);
+  const [passageCollapsed, setPassageCollapsed] = useState(false);
+  const [passageLoading, setPassageLoading] = useState(false);
+  const [passageUrl, setPassageUrl] = useState<string | null>(null);
+
+  // Read Aloud state, declared before the callbacks that close over them.
+  const readAloud = settings.scenarioId === "read_aloud";
+  const passage = passageAt(passageIndex);
 
   const statusRef = useRef<CallStatus>("idle");
   const settingsRef = useRef<AppSettings>(DEFAULT_SETTINGS);
@@ -128,6 +148,16 @@ export default function CoachApp() {
     settingsRef.current = loaded;
 
     try {
+      const rawPassage = window.localStorage.getItem(PASSAGE_KEY);
+      if (rawPassage !== null) {
+        const n = Number.parseInt(rawPassage, 10);
+        if (Number.isFinite(n) && n >= 0) setPassageIndex(n);
+      }
+    } catch {
+      /* ignore */
+    }
+
+    try {
       const raw = window.localStorage.getItem(SESSION_KEY);
       if (raw) {
         const parsed = JSON.parse(raw) as { turns?: Turn[]; callSeconds?: number };
@@ -159,6 +189,15 @@ export default function CoachApp() {
     }, 1000);
     return () => window.clearInterval(id);
   }, []);
+
+  useEffect(() => {
+    if (!hydrated) return;
+    try {
+      window.localStorage.setItem(PASSAGE_KEY, String(passageIndex));
+    } catch {
+      /* quota — ignore */
+    }
+  }, [passageIndex, hydrated]);
 
   /* ── persist transcript (audio blobs are intentionally not stored) ── */
   useEffect(() => {
@@ -228,6 +267,8 @@ export default function CoachApp() {
     async (url: string, turnId?: string) => {
       const el = audioRef.current;
       if (!el) return;
+      // Any other clip (a coach reply, a phrase model) ends the passage playback state.
+      setPassageUrl((prev) => (prev && prev !== url ? null : prev));
       el.src = url;
       try {
         await el.play();
@@ -331,6 +372,7 @@ export default function CoachApp() {
       const s = settingsRef.current;
       const azureConfigured =
         s.azureEnabled && (!!s.azureKey.trim() || !!healthRef.current?.azureServerKey);
+      const readReference = s.scenarioId === "read_aloud" ? passageText(passage) : "";
 
       let upload: Blob = rawBlob;
       let filename = `speech.${extensionForMime(baseMime(rawBlob.type))}`;
@@ -364,6 +406,7 @@ export default function CoachApp() {
           models: { text: s.textModel, transcribe: s.transcribeModel, tts: s.ttsModel },
           durationSec,
           azure: { enabled: !!wav },
+          referenceText: readReference || undefined,
         })
       );
 
@@ -402,6 +445,8 @@ export default function CoachApp() {
           durationSec,
           feedback: data.feedback,
           assessment: data.assessment ?? null,
+          referenceText: readReference || undefined,
+          referenceTitle: readReference ? passage.title : undefined,
         };
         const coachTurn: Turn = {
           id: uid(),
@@ -433,7 +478,7 @@ export default function CoachApp() {
         setError("Network hiccup — check your connection and try again.");
       }
     },
-    [playUrl, setStatusSafe, trackUrl]
+    [passage, playUrl, setStatusSafe, trackUrl]
   );
 
   const startRecording = useCallback(async () => {
@@ -449,6 +494,7 @@ export default function CoachApp() {
 
     if (statusRef.current === "idle") await startCall(false);
     stopPlayback();
+    setPassageUrl(null);
 
     try {
       const stream = await navigator.mediaDevices.getUserMedia({
@@ -590,6 +636,37 @@ export default function CoachApp() {
     [playUrl, requestTts, stopPlayback, trackUrl]
   );
 
+  const nextPassage = useCallback(() => {
+    stopPlayback();
+    setPassageUrl(null);
+    setPassageIndex((prev) => (prev + 1) % PASSAGES.length);
+  }, [stopPlayback]);
+
+  const listenToPassage = useCallback(async () => {
+    if (passageUrl) {
+      stopPlayback();
+      setPassageUrl(null);
+      return;
+    }
+    if (statusRef.current === "recording") return;
+    setPassageLoading(true);
+    try {
+      stopPlayback();
+      const audio = await requestTts(passageText(passage), settingsRef.current);
+      if (!audio) {
+        setToast("Couldn't load the model reading — check your OpenAI key.");
+        return;
+      }
+      const url = trackUrl(URL.createObjectURL(base64ToBlob(audio.base64, audio.mime)));
+      setPassageUrl(url);
+      await playUrl(url);
+    } catch {
+      setToast("Couldn't load the model reading.");
+    } finally {
+      setPassageLoading(false);
+    }
+  }, [passage, passageUrl, playUrl, requestTts, stopPlayback, trackUrl]);
+
   const previewVoice = useCallback(
     async (draft: AppSettings) => {
       const sample = "Here's how I sound. Tell me when you're ready, and we'll start the call.";
@@ -614,7 +691,8 @@ export default function CoachApp() {
     try {
       const form = new FormData();
       form.append("audio", wav, "speech.wav");
-      form.append("text", turn.text);
+      form.append("text", turn.referenceText ?? turn.text);
+      form.append("miscue", turn.referenceText ? "true" : "false");
       const res = await fetch("/api/pronunciation", {
         method: "POST",
         headers: buildApiHeaders(settingsRef.current, { azure: true }),
@@ -654,6 +732,7 @@ export default function CoachApp() {
     setTurns([]);
     setCallSeconds(0);
     setRecSeconds(0);
+    setPassageUrl(null);
     setStatusSafe("idle");
   }, [cleanupCapture, setStatusSafe, stopPlayback]);
 
@@ -669,6 +748,7 @@ export default function CoachApp() {
   }, [cleanupCapture]);
 
   const scenario = getScenario(settings.scenarioId);
+  const statusLine = readAloud ? READ_ALOUD_STATUS[status] : STATUS_LINE[status];
   const azureAvailable =
     settings.azureEnabled && (!!settings.azureKey.trim() || !!health?.azureServerKey);
   const needsKey = hydrated && !settings.openaiKey.trim() && health !== null && !health.openaiServerKey;
@@ -688,7 +768,7 @@ export default function CoachApp() {
     return null;
   }, [turns]);
 
-  const showHero = turns.length === 0;
+  const showHero = turns.length === 0 && !readAloud;
 
   return (
     <div className="relative flex h-full min-h-0 flex-1 flex-col">
@@ -738,7 +818,7 @@ export default function CoachApp() {
                   </span>
                 ) : null}
               </div>
-              <p className="mt-0.5 truncate text-[11.5px] text-white/45">{STATUS_LINE[status]}</p>
+              <p className="mt-0.5 truncate text-[11.5px] text-white/45">{statusLine}</p>
             </div>
             <div className="shrink-0 text-right">
               <p className="font-mono text-[20px] font-medium leading-none tabular-nums text-white/90">
@@ -794,6 +874,24 @@ export default function CoachApp() {
         </div>
       ) : null}
 
+      {/* read aloud passage — stays on screen while the mic is open */}
+      {readAloud ? (
+        <div className="px-4 pt-3">
+          <PassageCard
+            passage={passage}
+            index={passageIndex}
+            total={PASSAGES.length}
+            collapsed={passageCollapsed}
+            onToggle={() => setPassageCollapsed((v) => !v)}
+            onNext={nextPassage}
+            onListen={() => void listenToPassage()}
+            loading={passageLoading}
+            playing={!!passageUrl}
+            disabled={status === "recording" || status === "processing"}
+          />
+        </div>
+      ) : null}
+
       {/* transcript */}
       <main
         ref={scrollRef}
@@ -821,6 +919,8 @@ export default function CoachApp() {
                   type="button"
                   onClick={() => selectScenario(s.id, "")}
                   className={`flex items-center gap-2 rounded-2xl border px-3 py-2.5 text-left transition ${
+                    s.id === "read_aloud" ? "col-span-2" : ""
+                  } ${
                     settings.scenarioId === s.id
                       ? "border-aqua/40 bg-aqua/[0.08]"
                       : "border-white/[0.08] bg-white/[0.03] active:scale-[0.99]"
@@ -854,6 +954,16 @@ export default function CoachApp() {
           </div>
         ) : (
           <div className="space-y-3.5">
+            {readAloud && turns.length === 0 ? (
+              <div className="rounded-2xl border border-white/[0.07] bg-white/[0.025] px-3.5 py-3 text-center animate-fade">
+                <p className="text-[12px] leading-relaxed text-white/45">
+                  Read the passage above out loud. Tap the mic when you start and again when
+                  you finish — I&apos;ll compare every word with the text, then tell you what
+                  slipped.
+                </p>
+              </div>
+            ) : null}
+
             {turns.map((turn) =>
               turn.role === "coach" ? (
                 <div key={turn.id} className="flex items-start gap-2.5 animate-rise">
@@ -1015,6 +1125,7 @@ export default function CoachApp() {
         preload="auto"
         playsInline
         onEnded={() => {
+          setPassageUrl(null);
           if (statusRef.current === "speaking") setStatusSafe("ready");
         }}
         onError={() => {

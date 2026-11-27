@@ -36,12 +36,12 @@ function round(n: number | undefined): number {
   return Math.round(n * 10) / 10;
 }
 
-function buildConfig(referenceText: string, prosody: boolean): string {
+function buildConfig(referenceText: string, prosody: boolean, miscue: boolean): string {
   const config: Record<string, unknown> = {
     ReferenceText: referenceText,
     GradingSystem: "HundredMark",
     Granularity: "Phoneme",
-    EnableMiscue: false,
+    EnableMiscue: miscue,
     PhonemeAlphabet: "IPA",
     NBestPhonemeCount: 0,
   };
@@ -54,7 +54,8 @@ async function request(
   region: string,
   wav: Buffer,
   referenceText: string,
-  prosody: boolean
+  prosody: boolean,
+  miscue: boolean
 ): Promise<AzureResponse> {
   const url = `https://${region}.stt.speech.microsoft.com/speech/recognition/conversation/cognitiveservices/v1?language=en-US&format=detailed`;
   const res = await fetch(url, {
@@ -62,7 +63,7 @@ async function request(
     headers: {
       "Ocp-Apim-Subscription-Key": key,
       "Content-Type": "audio/wav; codecs=audio/pcm; samplerate=16000",
-      "Pronunciation-Assessment": buildConfig(referenceText, prosody),
+      "Pronunciation-Assessment": buildConfig(referenceText, prosody, miscue),
       Accept: "application/json",
     },
     body: new Uint8Array(wav),
@@ -91,6 +92,8 @@ export async function assessPronunciation(opts: {
   region: string;
   wav: Buffer;
   referenceText: string;
+  /** "Read Aloud": report omissions, insertions and substitutions */
+  miscue?: boolean;
 }): Promise<PronunciationAssessment> {
   const { key, region } = opts;
   if (!key || !region) {
@@ -102,11 +105,11 @@ export async function assessPronunciation(opts: {
 
   let data: AzureResponse;
   try {
-    data = await request(key, region, opts.wav, opts.referenceText, true);
+    data = await request(key, region, opts.wav, opts.referenceText, true, !!opts.miscue);
   } catch (err) {
     // Older regions reject EnableProsodyAssessment — retry without it.
     if (err instanceof UpstreamError && err.status === 400) {
-      data = await request(key, region, opts.wav, opts.referenceText, false);
+      data = await request(key, region, opts.wav, opts.referenceText, false, !!opts.miscue);
     } else {
       throw err;
     }

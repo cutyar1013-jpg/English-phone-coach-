@@ -108,12 +108,24 @@ vercel --prod
 | 🎭 **Native Nuance & Idioms** | 내 문장 → 원어민이 실제로 쓰는 문장으로 리라이트, 매 턴 타깃 표현 1개 제시 |
 | 🎓 **Teaching & Academic** | ELT 방법론·평가·언어학·수업 운영. 동료 전문가 레지스터로 대화 |
 | 🎵 **Shadowing & Intonation** | 짧은 모델 문장(강세 대문자 표기) → 따라 말하기 → 리듬·연음·억양 진단 |
+| 📖 **Read Aloud · Literature** | 고전 영미문학 지문(1~2문단)을 화면에 띄우고 낭독 → **지문과 단어 단위 대조**(빠뜨림·치환·오독) + 발음/억양 교정 |
 | ✨ **Custom Topic** | 직접 입력한 롤플레이/주제(예: 학부모 면담에서 학부모 역할) |
+
+### 📖 Read Aloud · Literature (지문 낭독)
+
+화면에 **퍼블릭 도메인 고전 지문 11편**이 카드로 뜨고, 그 자리에서 소리 내어 읽으면 코치가 지문과 대조해 교정합니다.
+
+- **지문**: *Pride and Prejudice*, *Jane Eyre*, *Wuthering Heights*, *A Tale of Two Cities*, *Frankenstein*, *The Picture of Dorian Gray*, *Little Women*, *The Adventures of Sherlock Holmes*, *The Great Gatsby*, *Mrs Dalloway*, *The Secret Garden* — 각 90~185단어(약 35~80초 낭독), 작품명·작가·발췌 위치 표시.
+- **Listen**: `/api/tts`로 지문 전체를 원어민 음성으로 먼저 듣기(설정의 voice·speed 적용). 재생 중 한 번 더 누르면 정지.
+- **Next passage**: 다음 지문으로 이동(마지막이면 처음으로). 녹음 중에는 잠깁니다.
+- **텍스트 카드**: iPhone에서 읽기 편한 세리프 16px / 줄간격 1.85, 카드 안에서 스크롤. 녹음 중에도 위에 그대로 남아 있어 지문을 보며 읽을 수 있고, 우측 상단 ⌄ 로 접었다 펼 수 있습니다.
+- **교정**: ① 지문과 다른 단어(`miscues` — 놓친 단어·치환·추가) ② 발음·강세·연음(`pronunciation` — 단어·IPA·원인·드릴) ③ 호흡·끊어 읽기·억양(`intonation`)을 구분해 보여 줍니다. Azure가 켜져 있으면 지문을 기준 텍스트로 **정확도/완성도 + miscue(누락·삽입·치환)**를 채점합니다.
 
 ### 피드백 카드 읽는 법
 
 - **점수 타일**: Accuracy / Fluency / Completeness / Prosody (Azure 사용 시). **85점 이상 초록 · 65–84 노랑 · 65점 미만 빨강**.
 - **Word by word**: 단어를 탭하면 **음소 단위 점수**(`/s/ /t/ /uː/ …`)가 펼쳐집니다. 어떤 소리가 무너졌는지 바로 확인.
+- **Against the text** (지문 낭독 모드): 내가 읽은 단어(취소선) → 지문의 단어, 또는 `missed`(빠뜨림) 표시 + substituted/skipped/added 종류.
 - **Say it more naturally**: 내가 한 말(취소선) → 원어민 표현 + **왜 그런지** 한 줄 설명. 각 항목의 ▶ 로 그 표현만 원어민 음성으로 듣기.
 - **Pronunciation & stress**: 단어 · IPA · 원인(예: `/dʒd/` 클러스터 탈락) · 따라 말하기 드릴.
 - **Intonation**: 사고 단위(thought group) 기준 피치 상승/하강, 핵심 강세 위치.
@@ -163,8 +175,8 @@ OpenAI만으로도 발음 코칭(IPA·강세·연음 설명)은 동작합니다.
 
 | 라우트 | 입력 | 출력 |
 | --- | --- | --- |
-| `POST /api/coach` | `multipart/form-data`: `audio`(webm/mp4/wav), `payload`(시나리오·히스토리·모델·voice·speed) | `{ transcript, reply, feedback{natural, pronunciation, intonation, vocabulary}, assessment?, audioBase64 }` — 전사→코칭→TTS를 **한 번에** 처리 |
-| `POST /api/pronunciation` | `audio`(16kHz WAV), `text` | Azure `PronunciationAssessment` (단어·음소 포함) — 재채점용 |
+| `POST /api/coach` | `multipart/form-data`: `audio`(webm/mp4/wav), `payload`(시나리오·히스토리·모델·voice·speed, 지문 낭독이면 `referenceText`) | `{ transcript, reply, feedback{natural, pronunciation, intonation, vocabulary, miscues}, assessment?, audioBase64 }` — 전사→코칭→TTS를 **한 번에** 처리 |
+| `POST /api/pronunciation` | `audio`(16kHz WAV), `text`(기준 텍스트), `miscue=true`(선택) | Azure `PronunciationAssessment` (단어·음소 포함) — 재채점용 |
 | `POST /api/tts` | `{ text, voice, speed, model }` | `{ audioBase64 }` — "Play native model" / 미리듣기 |
 | `GET /api/health` | – | 서버 키 존재 여부, 기본 모델 — 설정 화면의 "사용 중" 표시 |
 
@@ -181,6 +193,7 @@ OpenAI만으로도 발음 코칭(IPA·강세·연음 설명)은 동작합니다.
   [2] Chat Completions (gpt-4o, JSON 모드)
         ├─ 대화 답변 + 표현 업그레이드 + 발음/억양 코칭 → 구조화 JSON
         └─ (병렬) Azure 발음 평가 ← transcript를 기준 텍스트로 사용
+              ※ 지문 낭독 모드에서는 지문(referenceText)이 기준 텍스트
         ▼
   [3] OpenAI TTS (tts-1 / tts-1-hd) → mp3 base64
         ▼
@@ -205,13 +218,14 @@ english-phone-coach/
 ├── components/
 │   ├── CoachApp.tsx          # 상태 머신·녹음·재생·세션 저장 (핵심)
 │   ├── FeedbackCard.tsx      # 점수 타일·단어/음소·표현 교정
+│   ├── PassageCard.tsx       # 지문 낭독 모드: 지문 카드(Listen · Next passage)
 │   ├── SettingsSheet.tsx     # BYOK · 모델 · 보이스 · 속도 · Azure
 │   ├── ScenarioSheet.tsx     # 시나리오 선택 · 커스텀 주제
 │   ├── ReviewSheet.tsx       # 세션 리뷰
 │   ├── AudioVisualizer.tsx   # rAF 기반 파형(리렌더 없음)
 │   ├── CoachAvatar.tsx · MicButton.tsx · Sheet.tsx · Icons.tsx · types.ts
 ├── lib/
-│   ├── types.ts · scenarios.ts · prompts.ts · settings.ts · format.ts
+│   ├── types.ts · scenarios.ts · prompts.ts · settings.ts · format.ts · passages.ts
 │   ├── audio.ts              # MIME 자동 선택(iOS mp4 / webm) · 레벨 미터
 │   ├── wav.ts                # 16kHz mono WAV 인코딩/리샘플 (Azure용)
 │   ├── openai.ts             # 전사 · 코칭 · TTS · JSON 파싱 폴백

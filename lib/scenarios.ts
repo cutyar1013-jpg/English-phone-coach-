@@ -58,6 +58,18 @@ In pronunciation[], always name the exact syllable and give a repeatable drill. 
       "Ready when you are. Repeat after me and I'll tell you exactly where your rhythm drifts: \"I would have TOLD you if I'd KNOWN it MATtered.\"",
   },
   {
+    id: "read_aloud",
+    label: "Read Aloud · Literature",
+    short: "Read Aloud",
+    emoji: "📖",
+    accent: "from-violet/25 to-amber/10",
+    blurb: "Read a classic passage out loud — miscues, stress and phrasing corrected.",
+    brief: `READ-ALOUD LITERATURE COACHING.
+They read a one- or two-paragraph excerpt from a classic English novel out loud. The printed passage is supplied with the turn: treat it as the script they were reading, compare their speech with it word by word, and report what they skipped, substituted or misread, which sounds were wrong, and how the phrasing and breathing should go. Do not hold a chat about the book — coach the reading itself.`,
+    starter:
+      "Your passage is on screen. Tap Listen for a model if you want one, then read it aloud — I'll follow the text and tell you exactly what drifted.",
+  },
+  {
     id: "custom",
     label: "Custom Topic",
     short: "Custom",

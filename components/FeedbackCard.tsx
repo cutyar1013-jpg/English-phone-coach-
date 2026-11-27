@@ -116,6 +116,7 @@ export default function FeedbackCard({
   const assessment = turn.assessment ?? null;
   const hasContent =
     !!assessment ||
+    !!fb?.miscues.length ||
     !!fb?.natural.length ||
     !!fb?.pronunciation.length ||
     !!fb?.intonation.length ||
@@ -125,9 +126,13 @@ export default function FeedbackCard({
 
   const summary = assessment
     ? `${Math.round(assessment.pronunciation || assessment.accuracy)} pron.`
-    : fb?.natural.length
-      ? `${fb.natural.length} upgrade${fb.natural.length > 1 ? "s" : ""}`
-      : "clean turn";
+    : fb?.miscues.length
+      ? `${fb.miscues.length} against the text`
+      : fb?.natural.length
+        ? `${fb.natural.length} upgrade${fb.natural.length > 1 ? "s" : ""}`
+        : turn.referenceText
+          ? "clean read"
+          : "clean turn";
 
   const modelPhrase =
     fb?.natural[0]?.better || fb?.pronunciation[0]?.drill || turn.text;
@@ -173,6 +178,37 @@ export default function FeedbackCard({
               </div>
               <WordRow assessment={assessment} />
             </>
+          ) : null}
+
+          {fb?.miscues.length ? (
+            <div>
+              <p className="label mb-2">Against the text</p>
+              <div className="space-y-1.5">
+                {fb.miscues.map((m, i) => (
+                  <div
+                    key={`${m.expected}-${i}`}
+                    className="flex flex-wrap items-baseline gap-x-2 gap-y-1 rounded-xl border border-white/[0.07] bg-white/[0.03] px-2.5 py-2"
+                  >
+                    {m.read ? (
+                      <span className="text-[13px] leading-snug text-white/40 line-through decoration-coral/50">
+                        {m.read}
+                      </span>
+                    ) : (
+                      <span className="rounded bg-coral/15 px-1.5 py-0.5 text-[9.5px] font-semibold uppercase tracking-[0.12em] text-coral/80">
+                        missed
+                      </span>
+                    )}
+                    <span className="text-[11px] text-white/25">→</span>
+                    <span className="text-[13.5px] leading-snug text-aqua">{m.expected}</span>
+                    {m.kind ? (
+                      <span className="ml-auto text-[9px] uppercase tracking-[0.14em] text-white/25">
+                        {m.kind}
+                      </span>
+                    ) : null}
+                  </div>
+                ))}
+              </div>
+            </div>
           ) : null}
 
           {fb?.natural.length ? (
@@ -271,7 +307,9 @@ export default function FeedbackCard({
 
           {!hasContent ? (
             <p className="text-[12px] text-white/40">
-              Nothing worth interrupting for — that turn was clean.
+              {turn.referenceText
+                ? "Clean read — every word landed where the text wanted it."
+                : "Nothing worth interrupting for — that turn was clean."}
             </p>
           ) : null}
 
