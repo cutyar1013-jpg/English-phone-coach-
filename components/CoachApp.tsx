@@ -519,6 +519,8 @@ export default function CoachApp() {
     if (statusRef.current === "idle") await startCall(false);
     stopPlayback();
     setPassageUrl(null);
+    // Reading needs the text on screen, even if it was collapsed after the last turn.
+    if (settingsRef.current.scenarioId === "read_aloud") setPassageCollapsed(false);
 
     try {
       const stream = await navigator.mediaDevices.getUserMedia({
