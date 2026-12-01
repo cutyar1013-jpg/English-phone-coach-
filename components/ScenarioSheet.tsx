@@ -31,8 +31,8 @@ export default function ScenarioSheet({ open, onClose, scenarioId, topic, onSele
     <Sheet
       open={open}
       onClose={onClose}
-      title="What are we practising?"
-      subtitle="Switch any time — the coach adapts mid-call."
+      title="오늘은 뭘 연습할까요?"
+      subtitle="통화 중에도 언제든 바꿀 수 있어요. 코치가 바로 맞춰요."
       footer={
         <button
           type="button"
@@ -43,7 +43,7 @@ export default function ScenarioSheet({ open, onClose, scenarioId, topic, onSele
           className="btn-primary w-full py-3"
         >
           <CheckIcon className="h-4 w-4" />
-          Use {active.short}
+          {active.short} 시작하기
         </button>
       }
     >
@@ -84,13 +84,13 @@ export default function ScenarioSheet({ open, onClose, scenarioId, topic, onSele
 
       {draftId === "custom" ? (
         <div className="mt-3">
-          <label className="mb-1.5 block text-[12px] text-white/55">Your scenario or topic</label>
+          <label className="mb-1.5 block text-[12px] text-white/55">직접 정할 상황이나 주제</label>
           <textarea
             value={draftTopic}
             onChange={(e) => setDraftTopic(e.target.value)}
             rows={3}
             maxLength={300}
-            placeholder="e.g. A parent-teacher conference about a student who stopped doing homework. You play the parent."
+            placeholder="예: 숙제를 안 해 오는 학생 때문에 학부모 면담. 코치가 학부모 역할을 맡아 주세요."
             className="input resize-none leading-relaxed"
           />
           <p className="mt-1 text-[10px] text-white/30">{draftTopic.length}/300</p>

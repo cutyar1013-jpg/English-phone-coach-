@@ -24,7 +24,7 @@ export async function POST(req: Request) {
         {
           ok: false,
           error: "missing_azure_config",
-          message: "Add an Azure Speech key and region in Settings to enable pronunciation scoring.",
+          message: "발음 채점을 쓰려면 설정에서 Azure Speech 키와 지역을 넣어 주세요.",
         },
         { status: 400, headers: NO_STORE }
       );
@@ -37,7 +37,7 @@ export async function POST(req: Request) {
 
     if (!(audio instanceof File) || audio.size === 0) {
       return NextResponse.json(
-        { ok: false, error: "missing_audio", message: "No WAV audio was attached." },
+        { ok: false, error: "missing_audio", message: "WAV 오디오가 없었어요." },
         { status: 400, headers: NO_STORE }
       );
     }
@@ -46,7 +46,7 @@ export async function POST(req: Request) {
         {
           ok: false,
           error: "unsupported_format",
-          message: "Azure needs 16 kHz mono WAV. Leave Azure off, or record again with it enabled.",
+          message: "Azure 채점에는 16kHz 모노 WAV가 필요해요. Azure를 끄거나, 켠 상태에서 다시 녹음해 주세요.",
         },
         { status: 415, headers: NO_STORE }
       );
@@ -62,7 +62,7 @@ export async function POST(req: Request) {
       {
         ok: false,
         error: "pronunciation_failed",
-        message: err instanceof Error ? err.message : "Pronunciation assessment failed.",
+        message: err instanceof Error ? err.message : "발음 채점에 실패했어요.",
       },
       { status, headers: NO_STORE }
     );

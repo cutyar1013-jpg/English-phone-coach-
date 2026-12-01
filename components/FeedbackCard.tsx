@@ -14,12 +14,22 @@ import {
 
 interface Props {
   turn: Turn;
-  defaultOpen?: boolean;
+  /** controlled from the screen so the newest feedback is the one left open */
+  open: boolean;
+  onToggle: () => void;
   onPlayPhrase: (text: string) => void;
   onRecheck?: () => void;
   recheckBusy?: boolean;
   azureAvailable: boolean;
 }
+
+/** The prompt emits these English kinds; the learner reads them in Korean. */
+const MISCUE_KIND: Record<string, string> = {
+  skipped: "건너뜀",
+  substituted: "다르게 읽음",
+  added: "추가함",
+  repeated: "반복함",
+};
 
 function ScoreTile({ label, score }: { label: string; score: number }) {
   const tone = toneForScore(score);
@@ -57,7 +67,7 @@ function WordRow({ assessment }: { assessment: PronunciationAssessment }) {
 
   return (
     <div>
-      <p className="label mb-2">Word by word</p>
+      <p className="label mb-2">단어별 점수</p>
       <div className="flex flex-wrap gap-1.5">
         {words.map((w, i) => {
           const style = scoreToneStyle(w.score);
@@ -105,13 +115,13 @@ function WordRow({ assessment }: { assessment: PronunciationAssessment }) {
 
 export default function FeedbackCard({
   turn,
-  defaultOpen = false,
+  open,
+  onToggle,
   onPlayPhrase,
   onRecheck,
   recheckBusy,
   azureAvailable,
 }: Props) {
-  const [open, setOpen] = useState(defaultOpen);
   const fb = turn.feedback;
   const assessment = turn.assessment ?? null;
   const hasContent =
@@ -125,14 +135,14 @@ export default function FeedbackCard({
   if (!fb && !assessment) return null;
 
   const summary = assessment
-    ? `${Math.round(assessment.pronunciation || assessment.accuracy)} pron.`
+    ? `발음 ${Math.round(assessment.pronunciation || assessment.accuracy)}점`
     : fb?.miscues.length
-      ? `${fb.miscues.length} against the text`
+      ? `지문과 다른 곳 ${fb.miscues.length}`
       : fb?.natural.length
-        ? `${fb.natural.length} upgrade${fb.natural.length > 1 ? "s" : ""}`
+        ? `표현 교정 ${fb.natural.length}`
         : turn.referenceText
-          ? "clean read"
-          : "clean turn";
+          ? "깔끔한 낭독"
+          : "깔끔한 발화";
 
   const modelPhrase =
     fb?.natural[0]?.better || fb?.pronunciation[0]?.drill || turn.text;
@@ -141,13 +151,13 @@ export default function FeedbackCard({
     <div className="mt-2 overflow-hidden rounded-2xl border border-white/[0.09] bg-ink-850/70">
       <button
         type="button"
-        onClick={() => setOpen((v) => !v)}
+        onClick={onToggle}
         className="flex w-full items-center gap-2 px-3.5 py-2.5 text-left"
         aria-expanded={open}
       >
         <SparkIcon className="h-3.5 w-3.5 text-aqua/80" />
-        <span className="text-[10px] font-semibold uppercase tracking-[0.18em] text-white/45">
-          Coach notes
+        <span className="text-[10px] font-semibold uppercase tracking-[0.12em] text-white/45">
+          코치 노트
         </span>
         <span className="ml-auto flex items-center gap-1.5 text-[11px] text-white/35">
           {summary}
@@ -162,15 +172,15 @@ export default function FeedbackCard({
           {assessment ? (
             <>
               <div className="grid grid-cols-4 gap-1.5">
-                <ScoreTile label="Accuracy" score={assessment.accuracy} />
-                <ScoreTile label="Fluency" score={assessment.fluency} />
-                <ScoreTile label="Complete" score={assessment.completeness} />
+                <ScoreTile label="정확도" score={assessment.accuracy} />
+                <ScoreTile label="유창성" score={assessment.fluency} />
+                <ScoreTile label="완성도" score={assessment.completeness} />
                 {assessment.prosody > 0 ? (
-                  <ScoreTile label="Prosody" score={assessment.prosody} />
+                  <ScoreTile label="운율" score={assessment.prosody} />
                 ) : (
                   <div className="rounded-xl border border-white/10 bg-white/[0.03] px-2 py-1.5">
                     <p className="text-[9px] font-semibold uppercase tracking-[0.14em] text-white/35">
-                      Prosody
+                      운율
                     </p>
                     <p className="mt-0.5 text-[17px] leading-none text-white/25">–</p>
                   </div>
@@ -182,7 +192,7 @@ export default function FeedbackCard({
 
           {fb?.miscues.length ? (
             <div>
-              <p className="label mb-2">Against the text</p>
+              <p className="label mb-2">지문과 다른 부분</p>
               <div className="space-y-1.5">
                 {fb.miscues.map((m, i) => (
                   <div
@@ -195,14 +205,14 @@ export default function FeedbackCard({
                       </span>
                     ) : (
                       <span className="rounded bg-coral/15 px-1.5 py-0.5 text-[9.5px] font-semibold uppercase tracking-[0.12em] text-coral/80">
-                        missed
+                        누락
                       </span>
                     )}
                     <span className="text-[11px] text-white/25">→</span>
                     <span className="text-[13.5px] leading-snug text-aqua">{m.expected}</span>
                     {m.kind ? (
                       <span className="ml-auto text-[9px] uppercase tracking-[0.14em] text-white/25">
-                        {m.kind}
+                        {MISCUE_KIND[m.kind] ?? m.kind}
                       </span>
                     ) : null}
                   </div>
@@ -213,7 +223,7 @@ export default function FeedbackCard({
 
           {fb?.natural.length ? (
             <div>
-              <p className="label mb-2">Say it more naturally</p>
+              <p className="label mb-2">이렇게 말하면 더 자연스러워요</p>
               <div className="space-y-2">
                 {fb.natural.map((n, i) => (
                   <div key={i} className="rounded-xl border border-white/[0.07] bg-white/[0.03] p-2.5">
@@ -226,7 +236,7 @@ export default function FeedbackCard({
                         type="button"
                         onClick={() => onPlayPhrase(n.better)}
                         className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-aqua/25 bg-aqua/10 text-aqua active:scale-95"
-                        aria-label="Play native model"
+                        aria-label="원어민 발음으로 듣기"
                       >
                         <PlayIcon className="h-3 w-3" />
                       </button>
@@ -241,7 +251,7 @@ export default function FeedbackCard({
           {fb?.pronunciation.length ? (
             <div>
               <p className="label mb-2 flex items-center gap-1.5">
-                <TargetIcon className="h-3 w-3" /> Pronunciation &amp; stress
+                <TargetIcon className="h-3 w-3" /> 발음 &amp; 강세
               </p>
               <div className="space-y-2">
                 {fb.pronunciation.map((p, i) => (
@@ -264,7 +274,7 @@ export default function FeedbackCard({
                           type="button"
                           onClick={() => onPlayPhrase(p.drill!)}
                           className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full border border-white/10 bg-white/5 text-white/60 active:scale-95"
-                          aria-label="Hear drill"
+                          aria-label="연습 문장 듣기"
                         >
                           <PlayIcon className="h-2.5 w-2.5" />
                         </button>
@@ -278,7 +288,7 @@ export default function FeedbackCard({
 
           {fb?.intonation.length ? (
             <div>
-              <p className="label mb-2">Intonation</p>
+              <p className="label mb-2">억양·호흡</p>
               <ul className="space-y-1.5">
                 {fb.intonation.map((line, i) => (
                   <li key={i} className="flex gap-2 text-[12px] leading-relaxed text-white/60">
@@ -292,7 +302,7 @@ export default function FeedbackCard({
 
           {fb?.vocabulary.length ? (
             <div>
-              <p className="label mb-2">Worth stealing</p>
+              <p className="label mb-2">써먹을 표현</p>
               <div className="space-y-1.5">
                 {fb.vocabulary.map((v, i) => (
                   <div key={i} className="text-[12px] leading-relaxed">
@@ -308,8 +318,8 @@ export default function FeedbackCard({
           {!hasContent ? (
             <p className="text-[12px] text-white/40">
               {turn.referenceText
-                ? "Clean read — every word landed where the text wanted it."
-                : "Nothing worth interrupting for — that turn was clean."}
+                ? "깔끔한 낭독이에요. 모든 단어가 지문 그대로 자리를 잡았어요."
+                : "딱히 짚을 게 없던 깔끔한 발화였어요."}
             </p>
           ) : null}
 
@@ -320,7 +330,7 @@ export default function FeedbackCard({
               className="btn-mini gap-1.5 border-aqua/25 bg-aqua/10 text-aqua"
             >
               <VolumeIcon className="h-3.5 w-3.5" />
-              Play native model
+              원어민 발음 듣기
             </button>
 
             {azureAvailable && onRecheck ? (
@@ -335,7 +345,7 @@ export default function FeedbackCard({
                 ) : (
                   <TargetIcon className="h-3.5 w-3.5" />
                 )}
-                {turn.assessment ? "Re-score" : "Score pronunciation"}
+                {turn.assessment ? "다시 채점" : "발음 채점"}
               </button>
             ) : null}
           </div>

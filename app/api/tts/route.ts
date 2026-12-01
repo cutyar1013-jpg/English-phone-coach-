@@ -23,7 +23,7 @@ export async function POST(req: Request) {
         {
           ok: false,
           error: "missing_openai_key",
-          message: "Add your OpenAI API key in Settings to hear native audio.",
+          message: "원어민 음성을 들으려면 설정에서 OpenAI API 키를 넣어 주세요.",
         },
         { status: 401, headers: NO_STORE }
       );
@@ -33,7 +33,7 @@ export async function POST(req: Request) {
     const text = (body.text ?? "").trim();
     if (!text) {
       return NextResponse.json(
-        { ok: false, error: "empty_text", message: "Nothing to speak." },
+        { ok: false, error: "empty_text", message: "읽을 문장이 없어요." },
         { status: 400, headers: NO_STORE }
       );
     }
@@ -56,7 +56,7 @@ export async function POST(req: Request) {
       {
         ok: false,
         error: "tts_failed",
-        message: err instanceof Error ? err.message : "Could not generate audio.",
+        message: err instanceof Error ? err.message : "음성을 만들지 못했어요.",
       },
       { status, headers: NO_STORE }
     );

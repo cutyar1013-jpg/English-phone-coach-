@@ -78,7 +78,7 @@ export default function PassageCard({
         <button
           type="button"
           onClick={onToggle}
-          aria-label={collapsed ? "Show the passage" : "Hide the passage"}
+          aria-label={collapsed ? "지문 펼치기" : "지문 접기"}
           aria-expanded={!collapsed}
           className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-white/10 bg-white/[0.04] text-white/55 active:scale-95"
         >
@@ -100,7 +100,7 @@ export default function PassageCard({
           </div>
 
           <p className="mt-3 border-t border-white/[0.06] pt-2 text-[10.5px] italic leading-relaxed text-amber/75">
-            Listen for: {passage.note}
+            읽을 때 신경 쓸 점: {passage.note}
           </p>
           <p className="mt-1 text-[9px] text-white/20">{PASSAGES_ATTRIBUTION}</p>
         </div>
@@ -124,7 +124,7 @@ export default function PassageCard({
           ) : (
             <PlayIcon className="h-3 w-3" />
           )}
-          {loading ? "Loading" : playing ? "Stop" : "Listen"}
+          {loading ? "불러오는 중" : playing ? "멈춤" : "듣기"}
         </button>
 
         <button
@@ -133,12 +133,12 @@ export default function PassageCard({
           disabled={disabled}
           className="btn-mini gap-1"
         >
-          Next passage
+          다음 지문
           <ChevronRightIcon className="h-3.5 w-3.5" />
         </button>
 
         <span className="ml-auto text-[9.5px] tabular-nums text-white/25">
-          {words} words · ~{seconds}s
+          {words}단어 · 약 {seconds}초
         </span>
       </div>
     </div>

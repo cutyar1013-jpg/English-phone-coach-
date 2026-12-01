@@ -29,7 +29,7 @@ export default function MicButton({ status, onClick, disabled }: Props) {
         type="button"
         onClick={onClick}
         disabled={disabled || processing}
-        aria-label={recording ? "Stop recording and send" : "Start speaking"}
+        aria-label={recording ? "녹음 끝내고 보내기" : "녹음 시작"}
         className={`relative flex h-[84px] w-[84px] items-center justify-center rounded-full transition active:scale-[0.97] ${
           recording
             ? "bg-gradient-to-br from-coral via-rose-500 to-rose-600 shadow-[0_0_50px_-8px_rgba(251,113,133,0.85)]"

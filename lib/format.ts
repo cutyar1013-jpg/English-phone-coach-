@@ -7,8 +7,8 @@ export function formatClock(totalSeconds: number): string {
 
 export function formatDuration(seconds?: number): string {
   if (!seconds || seconds <= 0) return "";
-  if (seconds < 60) return `${Math.round(seconds)}s`;
-  return `${Math.floor(seconds / 60)}m ${Math.round(seconds % 60)}s`;
+  if (seconds < 60) return `${Math.round(seconds)}초`;
+  return `${Math.floor(seconds / 60)}분 ${Math.round(seconds % 60)}초`;
 }
 
 export type Tone = "good" | "ok" | "weak" | "none";

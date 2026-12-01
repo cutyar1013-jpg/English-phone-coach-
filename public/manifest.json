@@ -1,8 +1,8 @@
 {
   "id": "/",
-  "name": "Echo — English Phone Coach",
+  "name": "Echo — 전화 영어 코치",
   "short_name": "Echo",
-  "description": "A native-English phone coach for advanced speakers: real conversation, native phrasing upgrades, and word-by-word pronunciation, stress and intonation feedback.",
+  "description": "상급 학습자를 위한 원어민 전화 영어 코치: 실제 대화, 원어민식 표현 교정, 단어 단위 발음·강세·억양 피드백.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
@@ -10,7 +10,7 @@
   "orientation": "portrait",
   "background_color": "#04060c",
   "theme_color": "#04060c",
-  "lang": "en",
+  "lang": "ko",
   "dir": "ltr",
   "categories": ["education", "productivity"],
   "icons": [

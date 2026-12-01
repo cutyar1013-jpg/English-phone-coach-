@@ -54,8 +54,8 @@ export default function ReviewSheet({ open, onClose, turns, callSeconds, onClear
     <Sheet
       open={open}
       onClose={onClose}
-      title="Session review"
-      subtitle="Everything the coach picked up on this call."
+      title="세션 리뷰"
+      subtitle="이번 통화에서 코치가 짚은 내용을 모았어요."
       footer={
         <button
           type="button"
@@ -66,31 +66,31 @@ export default function ReviewSheet({ open, onClose, turns, callSeconds, onClear
           className="btn-ghost w-full gap-2 border-coral/25 bg-coral/[0.06] py-3 text-coral/90"
         >
           <TrashIcon className="h-4 w-4" />
-          Start a fresh session
+          새 세션 시작
         </button>
       }
     >
       <div className="grid grid-cols-2 gap-2">
-        <Stat label="Call time" value={formatClock(callSeconds)} />
-        <Stat label="Your turns" value={String(stats.turns)} />
-        <Stat label="Words spoken" value={String(stats.words)} />
-        <Stat label="Speaking time" value={formatDuration(stats.speaking) || "0s"} />
+        <Stat label="통화 시간" value={formatClock(callSeconds)} />
+        <Stat label="내 발화" value={String(stats.turns)} />
+        <Stat label="말한 단어" value={String(stats.words)} />
+        <Stat label="말한 시간" value={formatDuration(stats.speaking) || "0초"} />
       </div>
 
       {stats.scored > 0 ? (
         <div className="mt-2 grid grid-cols-3 gap-2">
-          <Stat label="Accuracy" value={`${stats.accuracy}`} />
-          <Stat label="Fluency" value={`${stats.fluency}`} />
-          <Stat label="Prosody" value={stats.prosody ? `${stats.prosody}` : "–"} />
+          <Stat label="정확도" value={`${stats.accuracy}`} />
+          <Stat label="유창성" value={`${stats.fluency}`} />
+          <Stat label="운율" value={stats.prosody ? `${stats.prosody}` : "–"} />
         </div>
       ) : null}
 
       <div className="mt-5">
         <p className="label mb-2 flex items-center gap-1.5">
-          <SparkIcon className="h-3 w-3" /> Phrasing upgrades
+          <SparkIcon className="h-3 w-3" /> 표현 교정
         </p>
         {stats.upgrades.length === 0 ? (
-          <p className="text-[12px] text-white/35">No upgrades yet — have a few more turns.</p>
+          <p className="text-[12px] text-white/35">아직 교정한 표현이 없어요. 몇 번 더 말해 보세요.</p>
         ) : (
           <div className="space-y-1.5">
             {stats.upgrades.slice(0, 12).map((u, i) => (
@@ -105,10 +105,10 @@ export default function ReviewSheet({ open, onClose, turns, callSeconds, onClear
 
       <div className="mt-5">
         <p className="label mb-2 flex items-center gap-1.5">
-          <TargetIcon className="h-3 w-3" /> Sounds to drill
+          <TargetIcon className="h-3 w-3" /> 연습할 발음
         </p>
         {stats.focus.length === 0 ? (
-          <p className="text-[12px] text-white/35">Nothing flagged yet.</p>
+          <p className="text-[12px] text-white/35">아직 짚은 게 없어요.</p>
         ) : (
           <div className="flex flex-wrap gap-1.5">
             {stats.focus.slice(0, 20).map((f, i) => (

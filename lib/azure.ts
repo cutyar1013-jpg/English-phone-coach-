@@ -74,7 +74,7 @@ async function request(
     const status = res.status;
     if (status === 401 || status === 403) {
       throw new UpstreamError(
-        "Azure rejected the key or region (401/403). Check AZURE_SPEECH_KEY / AZURE_SPEECH_REGION.",
+        "Azure가 키나 지역을 거부했어요(401/403). Azure Speech 키와 지역을 확인해 주세요.",
         status
       );
     }
@@ -97,10 +97,10 @@ export async function assessPronunciation(opts: {
 }): Promise<PronunciationAssessment> {
   const { key, region } = opts;
   if (!key || !region) {
-    throw new UpstreamError("Azure Speech key/region not configured.", 400);
+    throw new UpstreamError("Azure Speech 키와 지역이 설정되지 않았어요.", 400);
   }
   if (opts.wav.byteLength < 44 + 16000 * 0.15) {
-    throw new UpstreamError("Recording too short for pronunciation scoring.", 400);
+    throw new UpstreamError("녹음이 너무 짧아 채점하기 어려워요.", 400);
   }
 
   let data: AzureResponse;
@@ -118,15 +118,15 @@ export async function assessPronunciation(opts: {
   if (data.RecognitionStatus && data.RecognitionStatus !== "Success") {
     throw new UpstreamError(
       data.RecognitionStatus === "InitialSilenceTimeout" || data.RecognitionStatus === "NoMatch"
-        ? "Azure could not hear speech in that clip."
-        : `Azure recognition failed: ${data.RecognitionStatus}`,
+        ? "그 녹음에서 Azure가 말소리를 찾지 못했어요."
+        : `Azure 인식 실패: ${data.RecognitionStatus}`,
       422
     );
   }
 
   const best = data.NBest?.[0];
   if (!best?.PronunciationAssessment) {
-    throw new UpstreamError("Azure returned no pronunciation scores.", 502);
+    throw new UpstreamError("Azure가 발음 점수를 돌려주지 않았어요.", 502);
   }
 
   const pa = best.PronunciationAssessment;

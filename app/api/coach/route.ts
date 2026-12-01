@@ -52,17 +52,17 @@ export async function POST(req: Request) {
       return fail(
         401,
         "missing_openai_key",
-        "No OpenAI API key yet. Add one in Settings (or set OPENAI_API_KEY on the server)."
+        "OpenAI API 키가 아직 없어요. 설정에서 넣거나 서버에 OPENAI_API_KEY를 설정해 주세요."
       );
     }
 
     const form = await req.formData();
     const audio = form.get("audio");
     if (!(audio instanceof File) || audio.size === 0) {
-      return fail(400, "missing_audio", "No audio was attached to the request.");
+      return fail(400, "missing_audio", "요청에 오디오가 없었어요.");
     }
     if (audio.size < 1200) {
-      return fail(400, "too_short", "That clip was too short — hold the button a little longer.");
+      return fail(400, "too_short", "녹음이 너무 짧았어요. 조금 더 길게 말하고 다시 눌러 주세요.");
     }
 
     let payload: Partial<CoachPayload> = {};
@@ -201,10 +201,10 @@ export async function POST(req: Request) {
       return fail(
         status,
         status === 401 ? "invalid_openai_key" : "upstream_error",
-        err.message || "The upstream model returned an error."
+        err.message || "모델 쪽에서 오류가 났어요. 잠시 뒤 다시 시도해 주세요."
       );
     }
-    const message = err instanceof Error ? err.message : "Unexpected server error.";
+    const message = err instanceof Error ? err.message : "서버에서 예상치 못한 오류가 났어요.";
     return fail(500, "server_error", message);
   }
 }

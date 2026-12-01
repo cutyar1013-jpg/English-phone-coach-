@@ -8,8 +8,11 @@ export type ScenarioId =
 
 export interface Scenario {
   id: ScenarioId;
+  /** what the learner reads on screen */
   label: string;
   short: string;
+  /** the English name used inside the coaching prompt */
+  enLabel: string;
   emoji: string;
   blurb: string;
   brief: string;

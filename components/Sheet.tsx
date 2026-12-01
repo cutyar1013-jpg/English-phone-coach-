@@ -33,7 +33,7 @@ export default function Sheet({ open, onClose, title, subtitle, children, footer
     <div className="fixed inset-0 z-50 flex items-end justify-center" role="dialog" aria-modal="true">
       <button
         type="button"
-        aria-label="Close"
+        aria-label="닫기"
         onClick={onClose}
         className="absolute inset-0 h-full w-full cursor-default bg-black/65 backdrop-blur-[3px] animate-fade"
       />
@@ -48,7 +48,7 @@ export default function Sheet({ open, onClose, title, subtitle, children, footer
             <button
               type="button"
               onClick={onClose}
-              aria-label="Close"
+              aria-label="닫기"
               className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-white/10 bg-white/5 text-white/60 active:scale-95"
             >
               <XIcon className="h-4 w-4" />

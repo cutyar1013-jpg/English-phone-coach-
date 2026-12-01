@@ -48,27 +48,27 @@ import {
 } from "./Icons";
 
 const STATUS_LINE: Record<CallStatus, string> = {
-  idle: "Line closed — tap the mic to call back",
-  ready: "Tap the mic and talk · tap again to send",
-  recording: "Listening…",
-  processing: "Thinking about what you said",
-  speaking: "Speaking — tap the mic to cut in",
+  idle: "통화 종료 · 마이크를 누르면 다시 연결돼요",
+  ready: "마이크를 누르고 말하세요 · 다시 누르면 전송돼요",
+  recording: "듣고 있어요…",
+  processing: "무슨 말인지 정리하는 중",
+  speaking: "코치가 말하는 중 · 마이크를 누르면 끼어들 수 있어요",
 };
 
 const HINTS: Record<CallStatus, string> = {
-  idle: "One tap starts the call",
-  ready: "I'm listening",
-  recording: "Tap to send",
-  processing: "Coaching…",
-  speaking: "Tap the mic to jump in",
+  idle: "한 번 누르면 통화가 시작돼요",
+  ready: "듣고 있어요",
+  recording: "눌러서 전송",
+  processing: "피드백 만드는 중…",
+  speaking: "마이크를 누르면 바로 끼어들 수 있어요",
 };
 
 const READ_ALOUD_STATUS: Record<CallStatus, string> = {
-  idle: "Tap the mic and read the passage aloud",
-  ready: "Read the passage · tap again when you finish",
-  recording: "Reading — tap to send",
-  processing: "Checking every word against the text",
-  speaking: "Coach is talking — tap the mic to cut in",
+  idle: "마이크를 누르고 지문을 소리 내어 읽어 보세요",
+  ready: "지문을 읽으세요 · 다 읽으면 다시 누르세요",
+  recording: "읽는 중 · 다 읽으면 눌러서 전송",
+  processing: "지문과 단어 하나하나 대조하는 중",
+  speaking: "코치가 말하는 중 · 마이크를 누르면 끼어들 수 있어요",
 };
 
 const PASSAGE_KEY = "echo.passage.v1";
@@ -93,6 +93,8 @@ export default function CoachApp() {
   const [passageCollapsed, setPassageCollapsed] = useState(false);
   const [passageLoading, setPassageLoading] = useState(false);
   const [passageUrl, setPassageUrl] = useState<string | null>(null);
+  /** the one feedback card left open — the newest one after every turn */
+  const [openFeedbackId, setOpenFeedbackId] = useState<string | null>(null);
 
   // Read Aloud state, declared before the callbacks that close over them.
   const readAloud = settings.scenarioId === "read_aloud";
@@ -115,6 +117,8 @@ export default function CoachApp() {
   const scrollRef = useRef<HTMLDivElement | null>(null);
   const wavByTurnRef = useRef<Map<string, Blob>>(new Map());
   const discardCaptureRef = useRef(false);
+  /** the newest feedback card, so Read Aloud can scroll straight to it */
+  const feedbackAnchorRef = useRef<HTMLDivElement | null>(null);
 
   const setStatusSafe = useCallback((next: CallStatus) => {
     statusRef.current = next;
@@ -165,6 +169,9 @@ export default function CoachApp() {
           setTurns(
             parsed.turns.map((t) => ({ ...t, audioUrl: undefined, playBlocked: false }))
           );
+          // Keep the last turn's feedback visible after a reload, as before.
+          const lastUser = [...parsed.turns].reverse().find((t) => t.role === "user");
+          if (lastUser) setOpenFeedbackId(lastUser.id);
           setCallSeconds(typeof parsed.callSeconds === "number" ? parsed.callSeconds : 0);
           statusRef.current = "ready";
           setStatus("ready");
@@ -219,10 +226,17 @@ export default function CoachApp() {
     const el = scrollRef.current;
     if (!el) return;
     const id = window.setTimeout(() => {
-      el.scrollTo({ top: el.scrollHeight, behavior: "smooth" });
-    }, 80);
+      // In Read Aloud the point of the turn is the feedback card, so bring
+      // that to the top instead of the bottom of a long card.
+      const anchor = readAloud ? feedbackAnchorRef.current : null;
+      if (anchor) {
+        anchor.scrollIntoView({ block: "start", behavior: "smooth" });
+      } else {
+        el.scrollTo({ top: el.scrollHeight, behavior: "smooth" });
+      }
+    }, readAloud ? 200 : 80);
     return () => window.clearTimeout(id);
-  }, [turns.length, status]);
+  }, [turns.length, status, readAloud, openFeedbackId]);
 
   /* ── toast auto-hide ──────────────────────────────────────────────── */
   useEffect(() => {
@@ -365,11 +379,15 @@ export default function CoachApp() {
     async (rawBlob: Blob, durationSec: number) => {
       if (durationSec < 0.45 || rawBlob.size < 1200) {
         setStatusSafe("ready");
-        setToast("Too quick — say a full sentence and tap again.");
+        // Nothing was read — put the passage back in front of them.
+        if (settingsRef.current.scenarioId === "read_aloud") setPassageCollapsed(false);
+        setToast("너무 짧았어요. 문장 하나를 끝까지 말하고 다시 눌러 주세요.");
         return;
       }
 
       const s = settingsRef.current;
+      // Read Aloud: the reading is over, so give the screen to the feedback.
+      if (s.scenarioId === "read_aloud") setPassageCollapsed(true);
       const azureConfigured =
         s.azureEnabled && (!!s.azureKey.trim() || !!healthRef.current?.azureServerKey);
       const readReference = s.scenarioId === "read_aloud" ? passageText(passage) : "";
@@ -384,7 +402,7 @@ export default function CoachApp() {
           upload = wav;
           filename = "speech.wav";
         } catch {
-          setToast("Couldn't prepare audio for Azure — scoring skipped this turn.");
+          setToast("Azure 채점용 오디오를 만들지 못해 이번엔 점수를 건너뜁니다.");
         }
       }
 
@@ -423,17 +441,19 @@ export default function CoachApp() {
 
         if (!res.ok || !data.ok) {
           setStatusSafe("ready");
+          if (s.scenarioId === "read_aloud") setPassageCollapsed(false);
           if (data.error === "missing_openai_key" || data.error === "invalid_openai_key") {
             setKeyMissing(true);
             setSettingsOpen(true);
           }
-          setError(data.message || "The coach couldn't answer. Try again in a second.");
+          setError(data.message || "코치가 답하지 못했어요. 잠시 뒤 다시 시도해 주세요.");
           return;
         }
 
         if (data.emptySpeech || !data.transcript) {
           setStatusSafe("ready");
-          setToast("I didn't catch any words — try once more, a little closer to the mic.");
+          if (s.scenarioId === "read_aloud") setPassageCollapsed(false);
+          setToast("말을 알아듣지 못했어요. 마이크에 조금 더 가까이 대고 한 번만 더 해 주세요.");
           return;
         }
 
@@ -462,6 +482,9 @@ export default function CoachApp() {
         if (wav) wavByTurnRef.current.set(userTurn.id, wav);
 
         setTurns((prev) => [...prev, userTurn, coachTurn]);
+        // The newest card is the one left open, so the learner sees this turn's
+        // feedback (and in Read Aloud, nothing else) straight away.
+        setOpenFeedbackId(userTurn.id);
         setKeyMissing(false);
 
         const warnings = data.warnings ?? [];
@@ -471,11 +494,12 @@ export default function CoachApp() {
           await playUrl(coachTurn.audioUrl, coachTurn.id);
         } else {
           setStatusSafe("ready");
-          if (!coachTurn.audioUrl) setToast("Reply ready — voice unavailable, read it instead.");
+          if (!coachTurn.audioUrl) setToast("답장이 왔어요. 음성은 만들지 못했으니 글로 읽어 주세요.");
         }
       } catch {
         setStatusSafe("ready");
-        setError("Network hiccup — check your connection and try again.");
+        if (s.scenarioId === "read_aloud") setPassageCollapsed(false);
+        setError("네트워크가 불안정해요. 연결을 확인하고 다시 시도해 주세요.");
       }
     },
     [passage, playUrl, setStatusSafe, trackUrl]
@@ -487,7 +511,7 @@ export default function CoachApp() {
 
     if (!isRecordingSupported()) {
       setError(
-        "This browser can't record audio. Use Safari on iPhone or Chrome on desktop, served over HTTPS or localhost."
+        "이 브라우저에서는 녹음이 안 돼요. 아이폰 Safari나 PC Chrome에서 HTTPS(또는 localhost) 주소로 열어 주세요."
       );
       return;
     }
@@ -524,7 +548,7 @@ export default function CoachApp() {
       recorder.onerror = () => {
         cleanupCapture();
         setStatusSafe("ready");
-        setError("Recording stopped unexpectedly. Try again.");
+        setError("녹음이 갑자기 멈췄어요. 다시 시도해 주세요.");
       };
       recorder.onstop = () => {
         const type = recorder.mimeType || mime || "audio/webm";
@@ -571,12 +595,12 @@ export default function CoachApp() {
       const name = (err as DOMException)?.name;
       if (name === "NotAllowedError" || name === "SecurityError") {
         setError(
-          "Microphone access was blocked. In Safari tap “aA” → Website Settings → Microphone → Allow, then reload."
+          "마이크 권한이 막혀 있어요. Safari에서 “aA” → 웹사이트 설정 → 마이크 → 허용을 누른 뒤 새로고침해 주세요."
         );
       } else if (name === "NotFoundError") {
-        setError("No microphone was found on this device.");
+        setError("이 기기에서 마이크를 찾지 못했어요.");
       } else {
-        setError("Couldn't start the microphone. " + (err instanceof Error ? err.message : ""));
+        setError("마이크를 켜지 못했어요. " + (err instanceof Error ? err.message : ""));
       }
     }
   }, [cleanupCapture, handleClip, setStatusSafe, startCall, stopPlayback]);
@@ -624,13 +648,13 @@ export default function CoachApp() {
       try {
         const audio = await requestTts(text, settingsRef.current);
         if (!audio) {
-          setToast("Couldn't generate that audio — check your OpenAI key.");
+          setToast("음성을 만들지 못했어요. OpenAI 키를 확인해 주세요.");
           return;
         }
         const url = trackUrl(URL.createObjectURL(base64ToBlob(audio.base64, audio.mime)));
         await playUrl(url);
       } catch {
-        setToast("Couldn't generate that audio.");
+        setToast("음성을 만들지 못했어요.");
       }
     },
     [playUrl, requestTts, stopPlayback, trackUrl]
@@ -639,6 +663,8 @@ export default function CoachApp() {
   const nextPassage = useCallback(() => {
     stopPlayback();
     setPassageUrl(null);
+    // A new passage has to be readable, so open the card again.
+    setPassageCollapsed(false);
     setPassageIndex((prev) => (prev + 1) % PASSAGES.length);
   }, [stopPlayback]);
 
@@ -654,14 +680,14 @@ export default function CoachApp() {
       stopPlayback();
       const audio = await requestTts(passageText(passage), settingsRef.current);
       if (!audio) {
-        setToast("Couldn't load the model reading — check your OpenAI key.");
+        setToast("모범 낭독 음성을 불러오지 못했어요. OpenAI 키를 확인해 주세요.");
         return;
       }
       const url = trackUrl(URL.createObjectURL(base64ToBlob(audio.base64, audio.mime)));
       setPassageUrl(url);
       await playUrl(url);
     } catch {
-      setToast("Couldn't load the model reading.");
+      setToast("모범 낭독 음성을 불러오지 못했어요.");
     } finally {
       setPassageLoading(false);
     }
@@ -672,7 +698,7 @@ export default function CoachApp() {
       const sample = "Here's how I sound. Tell me when you're ready, and we'll start the call.";
       const audio = await requestTts(sample, draft);
       if (!audio) {
-        setToast("No audio — check your OpenAI key first.");
+        setToast("음성이 없어요. 먼저 OpenAI 키를 확인해 주세요.");
         return;
       }
       const url = trackUrl(URL.createObjectURL(base64ToBlob(audio.base64, audio.mime)));
@@ -684,7 +710,7 @@ export default function CoachApp() {
   const recheckPronunciation = useCallback(async (turn: Turn) => {
     const wav = wavByTurnRef.current.get(turn.id);
     if (!wav) {
-      setToast("That clip isn't on this device any more — say it again to score it.");
+      setToast("이 기기에 그 녹음이 남아 있지 않아요. 다시 읽으면 채점할 수 있어요.");
       return;
     }
     setRecheckBusyId(turn.id);
@@ -704,14 +730,14 @@ export default function CoachApp() {
         message?: string;
       };
       if (!res.ok || !data.ok || !data.assessment) {
-        setToast(data.message || "Couldn't score that clip.");
+        setToast(data.message || "그 녹음을 채점하지 못했어요.");
         return;
       }
       setTurns((prev) =>
         prev.map((t) => (t.id === turn.id ? { ...t, assessment: data.assessment ?? null } : t))
       );
     } catch {
-      setToast("Pronunciation scoring failed — try again.");
+      setToast("발음 채점에 실패했어요. 다시 시도해 주세요.");
     } finally {
       setRecheckBusyId(null);
     }
@@ -738,6 +764,8 @@ export default function CoachApp() {
 
   const selectScenario = useCallback((id: ScenarioId, topic: string) => {
     setSettings((prev) => ({ ...prev, scenarioId: id, customTopic: topic }));
+    // The passage card has to be open before they can read it.
+    if (id === "read_aloud") setPassageCollapsed(false);
   }, []);
 
   useEffect(() => {
@@ -761,13 +789,6 @@ export default function CoachApp() {
     };
   }, [turns]);
 
-  const lastUserTurnId = useMemo(() => {
-    for (let i = turns.length - 1; i >= 0; i -= 1) {
-      if (turns[i].role === "user") return turns[i].id;
-    }
-    return null;
-  }, [turns]);
-
   const showHero = turns.length === 0 && !readAloud;
 
   return (
@@ -780,14 +801,14 @@ export default function CoachApp() {
           </div>
           <div>
             <p className="text-[13.5px] font-semibold leading-none tracking-tight text-white">Echo</p>
-            <p className="mt-1 text-[9.5px] uppercase tracking-[0.2em] text-white/30">Phone coach</p>
+            <p className="mt-1 text-[9.5px] uppercase tracking-[0.12em] text-white/30">전화 영어 코치</p>
           </div>
         </div>
         <div className="flex items-center gap-1.5">
           <button
             type="button"
             onClick={() => setReviewOpen(true)}
-            aria-label="Session review"
+            aria-label="세션 리뷰"
             className="flex h-9 w-9 items-center justify-center rounded-full border border-white/10 bg-white/[0.04] text-white/55 active:scale-95"
           >
             <HistoryIcon className="h-4 w-4" />
@@ -795,7 +816,7 @@ export default function CoachApp() {
           <button
             type="button"
             onClick={() => setSettingsOpen(true)}
-            aria-label="Settings"
+            aria-label="설정"
             className="flex h-9 w-9 items-center justify-center rounded-full border border-white/10 bg-white/[0.04] text-white/55 active:scale-95"
           >
             <GearIcon className="h-4 w-4" />
@@ -814,7 +835,7 @@ export default function CoachApp() {
                 {status !== "idle" ? (
                   <span className="flex items-center gap-1 rounded-full bg-mint/10 px-1.5 py-[1px] text-[8.5px] font-semibold uppercase tracking-[0.12em] text-mint">
                     <span className="h-1 w-1 animate-pulse rounded-full bg-mint" />
-                    Live
+                    통화 중
                   </span>
                 ) : null}
               </div>
@@ -836,8 +857,8 @@ export default function CoachApp() {
       {/* notices */}
       {!secureContext ? (
         <div className="mx-4 mt-3 rounded-2xl border border-amber/25 bg-amber/[0.08] px-3.5 py-2.5 text-[11.5px] leading-relaxed text-amber/90">
-          The microphone needs HTTPS (or localhost). Open the deployed Vercel URL — iOS Safari blocks
-          recording on plain HTTP.
+          마이크는 HTTPS(또는 localhost)에서만 쓸 수 있어요. 배포된 Vercel 주소로 열어 주세요. 아이폰
+          Safari는 http 주소에서 녹음을 막아요.
         </div>
       ) : null}
 
@@ -845,9 +866,9 @@ export default function CoachApp() {
         <div className="mx-4 mt-3 flex items-start gap-2.5 rounded-2xl border border-aqua/25 bg-aqua/[0.07] px-3.5 py-3">
           <SparkIcon className="mt-0.5 h-4 w-4 shrink-0 text-aqua" />
           <div className="min-w-0 flex-1">
-            <p className="text-[12px] font-medium text-white/85">Add your OpenAI API key</p>
+            <p className="text-[12px] font-medium text-white/85">OpenAI API 키를 넣어 주세요</p>
             <p className="mt-0.5 text-[11px] leading-relaxed text-white/45">
-              It stays in this browser. Paste it once and the coach starts working.
+              키는 이 브라우저에만 저장돼요. 한 번 붙여 넣으면 바로 코치를 쓸 수 있어요.
             </p>
           </div>
           <button
@@ -855,7 +876,7 @@ export default function CoachApp() {
             onClick={() => setSettingsOpen(true)}
             className="shrink-0 rounded-full bg-aqua px-3 py-1.5 text-[11px] font-semibold text-ink-950"
           >
-            Add
+            넣기
           </button>
         </div>
       ) : null}
@@ -866,7 +887,7 @@ export default function CoachApp() {
           <button
             type="button"
             onClick={() => setError(null)}
-            aria-label="Dismiss"
+            aria-label="닫기"
             className="mt-0.5 text-coral/60"
           >
             <XIcon className="h-3.5 w-3.5" />
@@ -901,15 +922,15 @@ export default function CoachApp() {
           <div className="flex flex-col items-center pt-1 text-center animate-fade">
             <CoachAvatar status="ready" size={84} live={false} />
             <h1 className="mt-5 text-[24px] font-semibold leading-tight tracking-tight text-white">
-              Speak. Get corrected.
+              말하면, 바로 교정받고
               <br />
               <span className="bg-gradient-to-r from-aqua via-sky to-violet bg-clip-text text-transparent">
-                Sound native.
+                원어민처럼 말하기
               </span>
             </h1>
             <p className="mt-2.5 max-w-[290px] text-[12.5px] leading-relaxed text-white/45">
-              A phone call with a native coach who rewrites your phrasing and scores every stressed
-              syllable — built for advanced speakers.
+              표현을 원어민식으로 바꿔 주고, 강세와 억양 하나까지 짚어 주는 원어민 코치와의 전화 통화.
+              상급 학습자를 위해 만들었어요.
             </p>
 
             <div className="mt-5 grid w-full grid-cols-2 gap-2">
@@ -949,7 +970,7 @@ export default function CoachApp() {
               <span className="flex h-5 w-5 items-center justify-center rounded-full bg-ink-950/15">
                 <PlayIcon className="h-2.5 w-2.5" />
               </span>
-              Start the call
+              통화 시작
             </button>
           </div>
         ) : (
@@ -957,9 +978,8 @@ export default function CoachApp() {
             {readAloud && turns.length === 0 ? (
               <div className="rounded-2xl border border-white/[0.07] bg-white/[0.025] px-3.5 py-3 text-center animate-fade">
                 <p className="text-[12px] leading-relaxed text-white/45">
-                  Read the passage above out loud. Tap the mic when you start and again when
-                  you finish — I&apos;ll compare every word with the text, then tell you what
-                  slipped.
+                  위 지문을 소리 내어 읽어 보세요. 마이크를 눌러 시작하고, 다 읽으면 다시 누르세요. 단어
+                  하나하나 지문과 대조해서 어긋난 곳을 짚어 드릴게요.
                 </p>
               </div>
             ) : null}
@@ -989,7 +1009,7 @@ export default function CoachApp() {
                         ) : (
                           <VolumeIcon className="h-3 w-3" />
                         )}
-                        {turn.playBlocked ? "Tap to hear" : "Replay"}
+                        {turn.playBlocked ? "눌러서 듣기" : "다시 듣기"}
                       </button>
                       <span className="text-[9.5px] text-white/20">
                         {new Date(turn.at).toLocaleTimeString([], {
@@ -1016,10 +1036,16 @@ export default function CoachApp() {
                       </span>
                     </div>
                   </div>
-                  <div className="w-full max-w-[94%]">
+                  <div
+                    className="w-full max-w-[94%]"
+                    ref={turn.id === openFeedbackId ? feedbackAnchorRef : undefined}
+                  >
                     <FeedbackCard
                       turn={turn}
-                      defaultOpen={turn.id === lastUserTurnId}
+                      open={turn.id === openFeedbackId}
+                      onToggle={() =>
+                        setOpenFeedbackId((prev) => (prev === turn.id ? null : turn.id))
+                      }
                       onPlayPhrase={playPhrase}
                       onRecheck={() => void recheckPronunciation(turn)}
                       recheckBusy={recheckBusyId === turn.id}
@@ -1045,7 +1071,7 @@ export default function CoachApp() {
                       style={{ animationDelay: `${i * 0.12}s`, animationDuration: "0.9s" }}
                     />
                   ))}
-                  <span className="ml-1 text-[11px] text-white/40">transcribing &amp; coaching</span>
+                  <span className="ml-1 text-[11px] text-white/40">받아쓰고 피드백 준비 중</span>
                 </div>
               </div>
             ) : null}
@@ -1068,7 +1094,7 @@ export default function CoachApp() {
           )}
           {stats.userTurns > 0 ? (
             <span className="text-white/20">
-              · {stats.userTurns} turn{stats.userTurns > 1 ? "s" : ""}, {stats.words} words
+              · {stats.userTurns}번 발화, {stats.words}단어
             </span>
           ) : null}
         </div>
@@ -1077,7 +1103,7 @@ export default function CoachApp() {
           <button
             type="button"
             onClick={() => setScenarioOpen(true)}
-            aria-label="Change scenario"
+            aria-label="시나리오 바꾸기"
             className="flex h-11 w-11 items-center justify-center rounded-full border border-white/10 bg-white/[0.04] text-base active:scale-95"
           >
             {scenario.emoji}
@@ -1093,19 +1119,19 @@ export default function CoachApp() {
             <button
               type="button"
               onClick={() => setSettingsOpen(true)}
-              aria-label="Voice and speed"
+              aria-label="목소리와 속도"
               className="flex h-11 w-11 flex-col items-center justify-center rounded-full border border-white/10 bg-white/[0.04] text-[8px] font-semibold uppercase tracking-wider text-white/45 active:scale-95"
             >
               <span className="text-[11px] font-mono normal-case tracking-normal text-white/70">
                 {settings.speed.toFixed(1)}×
               </span>
-              speed
+              속도
             </button>
           ) : (
             <button
               type="button"
               onClick={endCall}
-              aria-label="End the call"
+              aria-label="통화 종료"
               className="flex h-11 w-11 items-center justify-center rounded-full border border-coral/30 bg-coral/10 text-coral active:scale-95"
             >
               <PhoneOffIcon className="h-[18px] w-[18px]" />

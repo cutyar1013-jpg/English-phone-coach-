@@ -2,9 +2,9 @@ import type { Metadata, Viewport } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Echo · English Phone Coach",
+  title: "Echo · 전화 영어 코치",
   description:
-    "A native-English phone coach for advanced speakers: real conversation, native phrasing upgrades, and word-level pronunciation, stress and intonation feedback.",
+    "상급 학습자를 위한 원어민 전화 영어 코치: 실제 대화, 원어민식 표현 교정, 단어 단위 발음·강세·억양 피드백.",
   applicationName: "Echo",
   manifest: "/manifest.json",
   appleWebApp: {
@@ -36,7 +36,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en">
+    <html lang="ko">
       <body className="min-h-[100dvh] antialiased">
         <div className="mx-auto flex h-[100dvh] w-full max-w-md flex-col overflow-hidden">{children}</div>
       </body>
