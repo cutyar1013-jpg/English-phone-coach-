@@ -100,7 +100,7 @@ vercel --prod
 4. 코치가 말하는 중에 마이크를 누르면 **말을 끊고 바로 답하기**(interrupt)가 됩니다.
 5. 오른쪽 아래 **📵 End** 로 통화 종료, 다시 누르면 이어서 통화.
 
-### 모드 (네 가지)
+### 모드 (다섯 가지)
 
 | 모드 | 내용 |
 | --- | --- |
@@ -108,6 +108,7 @@ vercel --prod
 | 2. 💬 **자유 주제 대화** | 코치가 먼저 말을 걸고 한 턴마다 질문 하나로 대화를 끌고 갑니다. 주제를 직접 적어 둘 수도 있고, 비우면 코치가 고릅니다 |
 | 3. 🗣️ **한 문장 따라 읽기** | 실제로 쓰는 짧은 미국식 문장 하나(18개)를 듣고 그대로 따라 읽기 → 그 한 문장의 단어 정확도·발음·강세·연음만 집중 교정 |
 | 4. 🎬 **상황별 실전 대화** | 카페·호텔·공항·레스토랑·약국·교환/환불·스몰토크(7가지) 중 하나를 고르면 코치가 상대역(바리스타·프런트·게이트 직원…)을 맡아 실제처럼 주고받고 피드백 |
+| 5. 📰 **경제 기사 읽기** | CNBC 경제·시장 기사를 **다섯 줄**로 다듬어 띄우고, 원어민 음성(`들어보기`)으로 먼저 듣고 따라 읽기 → 원문 대조 + 숫자·기업명·경제 용어 발음/끊어 읽기 교정 |
 
 ### 📖 문학 작품 낭독
 
@@ -123,6 +124,16 @@ vercel --prod
 
 - **한 문장 따라 읽기**: 문장 카드에 영어 한 줄 + 짧은 한국어 뜻 + "무엇을 들어야 하는지" 한 줄. `들어보기`로 모범 음성을 듣고 `다음 문장`으로 넘깁니다. 녹음이 끝나면 그 문장이 `referenceText`(kind=`sentence`)로 코치와 Azure에 함께 전달되어, 단어 하나하나 대조한 `miscues`·`pronunciation`·`intonation`이 카드에 붙습니다.
 - **상황별 실전 대화**: 칩으로 상황을 고르거나 `다음 상황`으로 넘깁니다. 화면에 상황 설명(한국어)과 코치의 첫마디(영어)가 뜨고, 카드의 `들어보기`로 그 첫마디를 미리 들을 수 있습니다. 통화 중에 상황을 바꾸면 코치가 새 상황의 대사를 말로 걸어 이어 갑니다. 선택한 상황은 `situationId`로 서버에 전달되어 프롬프트에 장면·역할·첫마디가 들어갑니다.
+
+### 📰 경제 기사 읽기
+
+`data/news-articles.json`에 담긴 **CNBC 경제·시장 기사 5편**이 카드로 뜨고, 다섯 줄을 소리 내어 읽으면 코치가 기사 원문과 대조해 교정합니다.
+
+- **기사**: 달러·엔 환율, 미 10년물 국채 금리, 블랙프라이데이/사이버먼데이 소비, 메이시스 실적 가이던스, 다우·나스닥 마감 — 각 기사를 **다섯 문장(60~90단어, 약 30초 낭독)** 으로 다듬어 한 줄에 한 문장씩 띄웁니다. 헤드라인 · `CNBC · 날짜` · 한국어 한 줄 요약 · 다섯 줄 본문 · 읽기 팁(숫자·용어·끊어 읽기).
+- **들어보기**: `/api/tts`로 기사 전체를 원어민 음성으로 먼저 듣기(설정의 voice·speed 적용). 재생 중 한 번 더 누르면 정지.
+- **다음 기사**: 다음 기사로 이동(마지막이면 처음으로). 녹음 중에는 잠깁니다. 기사 위치는 `echo.news.v1`에 저장돼 새로고침해도 이어집니다.
+- **교정**: 녹음이 끝나면 기사 카드가 자동으로 접히고, 기사 본문이 `referenceText`(kind=`article`)로 코치와 Azure에 전달됩니다. 숫자·퍼센트를 소리 내어 읽었는지, 기업·지수 이름과 `yield`·`hawkish`·`comparable sales` 같은 용어의 강세가 맞는지, 한 줄을 한 사고 단위로 끊었는지를 `miscues`·`pronunciation`·`intonation`으로 짚어 줍니다.
+- **갱신**: 기사는 `data/news-articles.json`만 바꾸면 앱에 반영됩니다(코드 수정 없음). `updatedAt`을 함께 올려 주세요. 새 기사로 바꾸는 작업은 2~3일 간격으로 돌리는 예약 작업으로 붙일 수 있습니다.
 
 ### 피드백 카드 읽는 법
 
@@ -222,6 +233,8 @@ english-phone-coach/
 │   ├── CoachApp.tsx          # 상태 머신·녹음·재생·세션 저장 (핵심)
 │   ├── FeedbackCard.tsx      # 점수 타일·단어/음소·표현 교정
 │   ├── PassageCard.tsx       # 지문 낭독 모드: 지문 카드(Listen · Next passage)
+│   ├── ArticleCard.tsx       # 경제 기사 읽기: CNBC 기사 카드(들어보기 · 다음 기사)
+│   ├── SentenceCard.tsx · SituationCard.tsx
 │   ├── SettingsSheet.tsx     # BYOK · 모델 · 보이스 · 속도 · Azure
 │   ├── ScenarioSheet.tsx     # 시나리오 선택 · 커스텀 주제
 │   ├── ReviewSheet.tsx       # 세션 리뷰
@@ -229,10 +242,13 @@ english-phone-coach/
 │   ├── CoachAvatar.tsx · MicButton.tsx · Sheet.tsx · Icons.tsx · types.ts
 ├── lib/
 │   ├── types.ts · scenarios.ts · prompts.ts · settings.ts · format.ts · passages.ts
+│   ├── news.ts               # CNBC 기사 로딩 (data/news-articles.json)
 │   ├── audio.ts              # MIME 자동 선택(iOS mp4 / webm) · 레벨 미터
 │   ├── wav.ts                # 16kHz mono WAV 인코딩/리샘플 (Azure용)
 │   ├── openai.ts             # 전사 · 코칭 · TTS · JSON 파싱 폴백
 │   └── azure.ts              # 발음 평가 REST
+├── data/
+│   └── news-articles.json    # 경제 기사 읽기용 CNBC 기사 5편 (여기만 고치면 갱신됨)
 ├── public/
 │   ├── manifest.json
 │   └── icons/ (180 · 192 · 512 · 1024)

@@ -1,0 +1,57 @@
+{
+  "updatedAt": "2026-12-03",
+  "source": "CNBC",
+  "note": "Mode 5 (경제 기사 읽기) reads from this file. Each article's `text` is a 5-sentence, 60–90 word adaptation of the linked CNBC piece, one sentence per line, so the learner reads five clean lines. A refresh run replaces `articles` and bumps `updatedAt`; ids must stay unique because echo.news.v1 stores the position.",
+  "articles": [
+    {
+      "id": "2026-12-02-dollar-yen-160",
+      "headline": "Dollar holds near 21-month high on Fed bets as yen breaches 160",
+      "source": "CNBC",
+      "publishedAt": "2026-12-02",
+      "url": "https://www.cnbc.com/2026/12/02/dollar-yen-intervention-federal-reserve-forex.html",
+      "summaryKo": "달러가 연준의 매파 기조 기대에 21개월 만의 최고치 근처를 유지했고, 엔화는 달러당 160엔을 넘어섰어요.",
+      "text": "The dollar held near a 21-month high on Wednesday, lifted by bets on a hawkish Federal Reserve and by rising Treasury yields.\nThe Japanese yen slipped past 160 per dollar, a level that often puts Tokyo on alert for intervention.\nJapan's finance minister said the country was ready to act decisively if needed.\nThe euro fell to its lowest since April 2025 before trimming the loss.\nTraders now wait for Friday's jobs report, which could shape the Fed's next move.",
+      "tipKo": "'21-month high'는 'twenty-one month high'로, 160은 'a hundred and sixty'로 또박또박 읽으세요. hawkish는 첫 음절에 강세를 두고 /ˈhɔːkɪʃ/로."
+    },
+    {
+      "id": "2026-12-02-treasury-yield-5",
+      "headline": "10-year Treasury yield holds above 5% as traders look ahead to jobs data",
+      "source": "CNBC",
+      "publishedAt": "2026-12-02",
+      "url": "https://www.cnbc.com/2026/12/02/treasury-yields-bonds-fed.html",
+      "summaryKo": "10년물 미 국채 금리가 5% 위에 머물면서 주택담보대출과 카드 금리 부담이 이어지고 있어요.",
+      "text": "The 10-year Treasury yield held above 5% on Wednesday, keeping mortgages, car loans and credit card rates expensive.\nThe benchmark yield edged up to 5.064%, while the 2-year yield, which tracks the Fed, reached 4.858%.\nInvestors are waiting for November's jobs report on Friday, with economists expecting about 86,000 new jobs.\nPrivate payrolls grew by 76,000 last month, slightly more than forecast.\nThe Fed meets next week, and markets see a quarter-point rate hike as almost certain.",
+      "tipKo": "'5.064%'는 'five point oh six four percent'로 소수점을 또렷하게, Treasury는 /ˈtreʒəri/ 'trezh-uh-ree'로 읽으세요."
+    },
+    {
+      "id": "2026-12-01-black-friday-cyber-monday",
+      "headline": "Black Friday and Cyber Monday spending stays strong despite inflation",
+      "source": "CNBC",
+      "publishedAt": "2026-12-01",
+      "url": "https://www.cnbc.com/2026/12/01/black-friday-cyber-monday-spending.html",
+      "summaryKo": "물가 부담에도 블랙프라이데이 온라인 매출이 131억 달러로 사상 최대를 기록했고, 사이버먼데이는 처음으로 150억 달러를 넘었어요.",
+      "text": "Americans spent a record 13.1 billion dollars online on Black Friday, up 11.1% from a year earlier, according to Adobe.\nCyber Monday brought 15.6 billion dollars, the first single shopping day to pass that mark in the U.S.\nThe National Retail Federation said a record 219.7 million people shopped over the five-day weekend.\nShoppers also spent more on electronics, watches and beauty products.\nRetailers say the strong start points to a solid holiday season, even with inflation still high.",
+      "tipKo": "큰 금액은 '13.1 billion dollars'처럼 billion 단위로 끊고, '11.1%'는 'eleven point one percent'로 읽으세요."
+    },
+    {
+      "id": "2026-12-02-macys-guidance",
+      "headline": "Macy's stock drops 15% as guidance underwhelms Wall Street",
+      "source": "CNBC",
+      "publishedAt": "2026-12-02",
+      "url": "https://www.cnbc.com/2026/12/02/macys-m-q3-2026-earnings.html",
+      "summaryKo": "메이시스가 연말 분기 전망을 시장 기대보다 낮게 내놓으면서 주가가 15% 넘게 빠졌어요.",
+      "text": "Macy's stock fell about 15% on Wednesday after its holiday-quarter outlook came in below Wall Street's expectations.\nThe department store still posted its sixth straight quarter of sales growth, with comparable sales up 1%.\nBloomingdale's rose 5.8%, while the Macy's brand was flat as lower-income shoppers pulled back.\nThe company raised its full-year forecast for the third time this year.\nIts chief executive said shoppers are showing up consistently, but the holiday quarter will decide the year.",
+      "tipKo": "Macy's는 '메이시즈'로 s를 살려 읽고, 'comparable sales'는 '컴퍼러블 세일즈'처럼 한 덩어리로 붙여 읽으세요."
+    },
+    {
+      "id": "2026-12-02-dow-nasdaq-nvidia",
+      "headline": "Dow jumps 300 points, but Nasdaq falls as Nvidia struggles",
+      "source": "CNBC",
+      "publishedAt": "2026-12-02",
+      "url": "https://www.cnbc.com/2026/12/01/stock-market-today-live-updates.html",
+      "summaryKo": "다우지수는 360포인트 올랐지만 엔비디아 약세에 나스닥은 0.6% 떨어지며 기술주에서 다른 업종으로 자금이 옮겨 갔어요.",
+      "text": "The Dow rose about 360 points on Wednesday as money moved out of tech and into healthcare and financial stocks.\nMerck and Amgen each gained around 3%, while JPMorgan and Visa added about 1%.\nThe Nasdaq fell 0.6% as Nvidia dropped almost 3% after its chief executive testified to Congress.\nThe S&P 500 traded near the flat line for most of the day.\nStrategists say the rotation may last, but tech still sets the tone for the market into year-end.",
+      "tipKo": "Nasdaq은 /ˈnæzdæk/ '나즈닥', 'S&P 500'은 'S and P five hundred'로, Nvidia는 /ɪnˈvɪdiə/로 읽으세요."
+    }
+  ]
+}

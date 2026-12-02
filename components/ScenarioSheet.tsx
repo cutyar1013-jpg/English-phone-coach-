@@ -32,7 +32,7 @@ export default function ScenarioSheet({ open, onClose, scenarioId, topic, onSele
       open={open}
       onClose={onClose}
       title="오늘은 뭘 연습할까요?"
-      subtitle="네 가지만 있어요. 통화 중에도 언제든 바꿀 수 있어요."
+      subtitle="다섯 가지만 있어요. 통화 중에도 언제든 바꿀 수 있어요."
       footer={
         <button
           type="button"

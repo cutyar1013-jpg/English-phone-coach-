@@ -1,7 +1,7 @@
 import type { Scenario, ScenarioId } from "./types";
 
 /**
- * The four practice modes, in the order they are shown. Keeping the list this
+ * The five practice modes, in the order they are shown. Keeping the list this
  * short is the point: every mode has an obvious first move, so the learner never
  * sits in front of a mic wondering what to say.
  *
@@ -65,6 +65,21 @@ One short, practical American-English line is on screen and supplied with the tu
 The scene is supplied with the turn. Play the person on the other side of the counter — barista, front-desk clerk, gate agent, server, pharmacist, a stranger in an elevator — at natural speed, in character, with the small talk and the small obstacles a real one would bring (asking for a size, a name, a card, a seat preference; mishearing once; offering an alternative). Stay in the scene until they finish the business at hand, then coach. React in character first, then in the feedback pull out the phrasing a native customer would use and the pronunciation that got in the way.`,
     starter:
       "The situation is on screen — I'll be the person behind the counter. Answer me the way you would in real life.",
+  },
+  {
+    id: "news-read",
+    label: "경제 기사 읽기",
+    short: "경제 기사",
+    enLabel: "Business News Read Aloud",
+    emoji: "📰",
+    accent: "from-aqua/25 to-amber/10",
+    blurb:
+      "CNBC 경제 기사 다섯 줄을 원어민 음성으로 듣고 따라 읽어요. 숫자·기업명·경제 용어와 끊어 읽기를 집어서.",
+    hint: "CNBC 기사 다섯 줄 낭독",
+    brief: `BUSINESS NEWS READ-ALOUD COACHING.
+A five-sentence business news item from CNBC is on screen and supplied with the turn. They read it aloud. Treat the printed article as the script they were reading: compare their speech with it sentence by sentence, and coach the things a news reader has to get right — numbers and percentages read in full, company and index names, financial terms (yields, hawkish, comparable sales, payrolls) stressed correctly, and one clean thought group per line with the pitch falling at the full stop. Do not turn it into a discussion of the news itself: one short reaction is fine, then get back to the reading.`,
+    starter:
+      "The CNBC story is on screen — five lines. Tap Listen for a model reading, then read it aloud and I'll check the numbers, the business terms and where the rhythm slipped.",
   },
 ];
 

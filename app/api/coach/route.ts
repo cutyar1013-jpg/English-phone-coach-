@@ -77,22 +77,24 @@ export async function POST(req: Request) {
     const scenario = getScenario(payload.scenarioId ?? "free-talk");
     const topic = (payload.topic ?? "").slice(0, 300);
     const history = sanitizeHistory(payload.history);
-    // The printed text the learner was reading — a literature excerpt (Read Aloud)
-    // or one model line (Sentence Repeat). Only trusted for those modes, trimmed
-    // hard, and never fed to Whisper as a prompt.
+    // The printed text the learner was reading — a literature excerpt (Read Aloud),
+    // one model line (Sentence Repeat) or a CNBC article (경제 기사 읽기). Only
+    // trusted for those modes, trimmed hard, and never fed to Whisper as a prompt.
     const referenceKind: ReferenceKind | null =
       scenario.id === "read_aloud"
         ? "passage"
         : scenario.id === "repeat_sentence"
           ? "sentence"
-          : null;
+          : scenario.id === "news-read"
+            ? "article"
+            : null;
     const referenceText =
       referenceKind && typeof payload.referenceText === "string"
         ? payload.referenceText
             .replace(/[ \t]+/g, " ")
             .replace(/\n{3,}/g, "\n\n")
             .trim()
-            .slice(0, referenceKind === "passage" ? 4000 : 600)
+            .slice(0, referenceKind === "sentence" ? 600 : 4000)
         : "";
     // 상황별 실전 대화: which scene the coach should play, from our own list.
     const situation = scenario.id === "situation" ? getSituation(payload.situationId) : null;

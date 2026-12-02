@@ -19,7 +19,13 @@ export const SETTINGS_KEY = "echo.settings.v1";
 export const SESSION_KEY = "echo.session.v1";
 
 /** Modes that still exist. Anything else saved by an older build falls back. */
-const SCENARIO_IDS: ScenarioId[] = ["read_aloud", "free-talk", "repeat_sentence", "situation"];
+const SCENARIO_IDS: ScenarioId[] = [
+  "read_aloud",
+  "free-talk",
+  "repeat_sentence",
+  "situation",
+  "news-read",
+];
 
 function normalizeScenarioId(value: unknown): ScenarioId {
   return SCENARIO_IDS.includes(value as ScenarioId) ? (value as ScenarioId) : "free-talk";

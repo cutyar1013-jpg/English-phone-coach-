@@ -1,9 +1,14 @@
 /**
- * The four practice modes, in the order they appear on screen.
+ * The five practice modes, in the order they appear on screen.
  * Ids are stable: `read_aloud` and `free-talk` are kept from earlier versions
  * so the scenarioId already saved in localStorage keeps pointing at the right mode.
  */
-export type ScenarioId = "read_aloud" | "free-talk" | "repeat_sentence" | "situation";
+export type ScenarioId =
+  | "read_aloud"
+  | "free-talk"
+  | "repeat_sentence"
+  | "situation"
+  | "news-read";
 
 export interface Scenario {
   id: ScenarioId;
@@ -40,8 +45,11 @@ export interface VocabNote {
   example?: string;
 }
 
-/** "passage" = literature read aloud, "sentence" = one line repeated back. */
-export type ReferenceKind = "passage" | "sentence";
+/**
+ * "passage" = literature read aloud, "sentence" = one line repeated back,
+ * "article" = the five-line CNBC piece in 경제 기사 읽기.
+ */
+export type ReferenceKind = "passage" | "sentence" | "article";
 
 /** A word the reader got wrong against the printed passage or model line. */
 export interface Miscue {
@@ -97,7 +105,7 @@ export interface Turn {
   feedback?: CoachFeedback;
   /** Azure pronunciation assessment (per user turn, optional) */
   assessment?: PronunciationAssessment | null;
-  /** the literature passage or model sentence this turn was read from */
+  /** the literature passage, model sentence or news article this turn was read from */
   referenceText?: string;
   referenceTitle?: string;
   referenceKind?: ReferenceKind;

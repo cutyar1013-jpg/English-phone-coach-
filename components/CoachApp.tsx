@@ -10,6 +10,7 @@ import {
   type LevelMeter,
 } from "@/lib/audio";
 import { base64ToBlob, countWords, formatClock, formatDuration, uid } from "@/lib/format";
+import { NEWS_ARTICLES, articleAt, articleText } from "@/lib/news";
 import { PASSAGES, passageAt, passageText } from "@/lib/passages";
 import { SENTENCE_DRILLS, sentenceAt } from "@/lib/sentences";
 import { SITUATIONS, situationAt } from "@/lib/situations";
@@ -31,6 +32,7 @@ import type {
 } from "@/lib/types";
 import { blobToWav16kMono, silentWavObjectUrl } from "@/lib/wav";
 import type { CallStatus } from "./types";
+import ArticleCard from "./ArticleCard";
 import AudioVisualizer from "./AudioVisualizer";
 import CoachAvatar from "./CoachAvatar";
 import FeedbackCard from "./FeedbackCard";
@@ -92,12 +94,21 @@ const SITUATION_STATUS: Record<CallStatus, string> = {
   speaking: "코치가 말하는 중 · 마이크를 누르면 끼어들 수 있어요",
 };
 
+const NEWS_STATUS: Record<CallStatus, string> = {
+  idle: "마이크를 누르고 기사를 소리 내어 읽어 보세요",
+  ready: "기사를 읽으세요 · 다 읽으면 다시 누르세요",
+  recording: "읽는 중 · 다 읽으면 눌러서 전송",
+  processing: "기사와 단어 하나하나 대조하는 중",
+  speaking: "코치가 말하는 중 · 마이크를 누르면 끼어들 수 있어요",
+};
+
 const PASSAGE_KEY = "echo.passage.v1";
 const SENTENCE_KEY = "echo.sentence.v1";
 const SITUATION_KEY = "echo.situation.v1";
+const NEWS_KEY = "echo.news.v1";
 
 /** Which card is playing a model reading right now. */
-type ModelKey = "passage" | "sentence" | "situation";
+type ModelKey = "passage" | "sentence" | "situation" | "article";
 
 export default function CoachApp() {
   const [settings, setSettings] = useState<AppSettings>(DEFAULT_SETTINGS);
@@ -120,6 +131,8 @@ export default function CoachApp() {
   const [modelLoading, setModelLoading] = useState(false);
   const [sentenceIndex, setSentenceIndex] = useState(0);
   const [situationIndex, setSituationIndex] = useState(0);
+  const [articleIndex, setArticleIndex] = useState(0);
+  const [articleCollapsed, setArticleCollapsed] = useState(false);
   const [openerIndex, setOpenerIndex] = useState(0);
   /** the model reading currently loaded: which card it belongs to, and its url */
   const [modelAudio, setModelAudio] = useState<{ key: ModelKey; url: string } | null>(null);
@@ -130,9 +143,11 @@ export default function CoachApp() {
   const readAloud = settings.scenarioId === "read_aloud";
   const repeatMode = settings.scenarioId === "repeat_sentence";
   const situationMode = settings.scenarioId === "situation";
+  const newsMode = settings.scenarioId === "news-read";
   const passage = passageAt(passageIndex);
   const drill = sentenceAt(sentenceIndex);
   const situation = situationAt(situationIndex);
+  const article = articleAt(articleIndex);
   const opener = freeTalkOpener(settings.customTopic, openerIndex);
 
   const statusRef = useRef<CallStatus>("idle");
@@ -199,6 +214,8 @@ export default function CoachApp() {
       if (s !== null) setSentenceIndex(s);
       const sit = readIndex(SITUATION_KEY);
       if (sit !== null) setSituationIndex(sit);
+      const nw = readIndex(NEWS_KEY);
+      if (nw !== null) setArticleIndex(nw);
     } catch {
       /* ignore */
     }
@@ -245,10 +262,11 @@ export default function CoachApp() {
       window.localStorage.setItem(PASSAGE_KEY, String(passageIndex));
       window.localStorage.setItem(SENTENCE_KEY, String(sentenceIndex));
       window.localStorage.setItem(SITUATION_KEY, String(situationIndex));
+      window.localStorage.setItem(NEWS_KEY, String(articleIndex));
     } catch {
       /* quota — ignore */
     }
-  }, [passageIndex, sentenceIndex, situationIndex, hydrated]);
+  }, [passageIndex, sentenceIndex, situationIndex, articleIndex, hydrated]);
 
   /* ── persist transcript (audio blobs are intentionally not stored) ── */
   useEffect(() => {
@@ -271,7 +289,7 @@ export default function CoachApp() {
     if (!el) return;
     // Reading and repeating are about the feedback card, so bring that to the
     // top instead of the bottom of a long card.
-    const focusFeedback = readAloud || repeatMode;
+    const focusFeedback = readAloud || repeatMode || newsMode;
     const id = window.setTimeout(() => {
       const anchor = focusFeedback ? feedbackAnchorRef.current : null;
       if (anchor) {
@@ -281,7 +299,7 @@ export default function CoachApp() {
       }
     }, focusFeedback ? 200 : 80);
     return () => window.clearTimeout(id);
-  }, [turns.length, status, readAloud, repeatMode, openFeedbackId]);
+  }, [turns.length, status, readAloud, repeatMode, newsMode, openFeedbackId]);
 
   /* ── toast auto-hide ──────────────────────────────────────────────── */
   useEffect(() => {
@@ -431,30 +449,48 @@ export default function CoachApp() {
 
   const handleClip = useCallback(
     async (rawBlob: Blob, durationSec: number) => {
+      const mode = settingsRef.current.scenarioId;
+      // Reading modes give the screen back to the text whenever the turn did
+      // not produce feedback — nothing is more annoying than a closed card
+      // when you want to try the same lines again.
+      const reopenMaterial = () => {
+        if (mode === "read_aloud") setPassageCollapsed(false);
+        if (mode === "news-read") setArticleCollapsed(false);
+      };
+
       if (durationSec < 0.45 || rawBlob.size < 1200) {
         setStatusSafe("ready");
-        // Nothing was read — put the passage back in front of them.
-        if (settingsRef.current.scenarioId === "read_aloud") setPassageCollapsed(false);
+        // Nothing was read — put the text back in front of them.
+        reopenMaterial();
         setToast("너무 짧았어요. 문장 하나를 끝까지 말하고 다시 눌러 주세요.");
         return;
       }
 
       const s = settingsRef.current;
-      const mode = s.scenarioId;
-      // Read Aloud: the reading is over, so give the screen to the feedback.
+      // Read Aloud / 경제 기사: the reading is over, so give the screen to the feedback.
       if (mode === "read_aloud") setPassageCollapsed(true);
+      if (mode === "news-read") setArticleCollapsed(true);
       const azureConfigured =
         s.azureEnabled && (!!s.azureKey.trim() || !!healthRef.current?.azureServerKey);
-      // The printed text this turn was read from — a literature excerpt or one
-      // drill line. Both go to the coach (and to Azure) as the reference.
+      // The printed text this turn was read from — a literature excerpt, one
+      // drill line or the five CNBC lines. All go to the coach (and to Azure)
+      // as the reference.
       const referenceKind: ReferenceKind | null =
-        mode === "read_aloud" ? "passage" : mode === "repeat_sentence" ? "sentence" : null;
+        mode === "read_aloud"
+          ? "passage"
+          : mode === "repeat_sentence"
+            ? "sentence"
+            : mode === "news-read"
+              ? "article"
+              : null;
       const readReference =
         referenceKind === "passage"
           ? passageText(passage)
           : referenceKind === "sentence"
             ? drill.text
-            : "";
+            : referenceKind === "article"
+              ? articleText(article)
+              : "";
 
       let upload: Blob = rawBlob;
       let filename = `speech.${extensionForMime(baseMime(rawBlob.type))}`;
@@ -507,7 +543,7 @@ export default function CoachApp() {
 
         if (!res.ok || !data.ok) {
           setStatusSafe("ready");
-          if (mode === "read_aloud") setPassageCollapsed(false);
+          reopenMaterial();
           if (data.error === "missing_openai_key" || data.error === "invalid_openai_key") {
             setKeyMissing(true);
             setSettingsOpen(true);
@@ -518,7 +554,7 @@ export default function CoachApp() {
 
         if (data.emptySpeech || !data.transcript) {
           setStatusSafe("ready");
-          if (mode === "read_aloud") setPassageCollapsed(false);
+          reopenMaterial();
           setToast("말을 알아듣지 못했어요. 마이크에 조금 더 가까이 대고 한 번만 더 해 주세요.");
           return;
         }
@@ -537,7 +573,9 @@ export default function CoachApp() {
               ? passage.title
               : referenceKind === "sentence"
                 ? "한 문장 따라 읽기"
-                : undefined,
+                : referenceKind === "article"
+                  ? article.headline
+                  : undefined,
           referenceKind: referenceKind ?? undefined,
         };
         const coachTurn: Turn = {
@@ -570,11 +608,11 @@ export default function CoachApp() {
         }
       } catch {
         setStatusSafe("ready");
-        if (mode === "read_aloud") setPassageCollapsed(false);
+        reopenMaterial();
         setError("네트워크가 불안정해요. 연결을 확인하고 다시 시도해 주세요.");
       }
     },
-    [drill, passage, playUrl, setStatusSafe, situation, trackUrl]
+    [article, drill, passage, playUrl, setStatusSafe, situation, trackUrl]
   );
 
   const startRecording = useCallback(async () => {
@@ -593,6 +631,7 @@ export default function CoachApp() {
     setModelAudio(null);
     // Reading needs the text on screen, even if it was collapsed after the last turn.
     if (settingsRef.current.scenarioId === "read_aloud") setPassageCollapsed(false);
+    if (settingsRef.current.scenarioId === "news-read") setArticleCollapsed(false);
 
     try {
       const stream = await navigator.mediaDevices.getUserMedia({
@@ -748,6 +787,14 @@ export default function CoachApp() {
     setSentenceIndex((prev) => (prev + 1) % SENTENCE_DRILLS.length);
   }, [stopPlayback]);
 
+  const nextArticle = useCallback(() => {
+    stopPlayback();
+    setModelAudio(null);
+    // A new article has to be readable, so open the card again.
+    setArticleCollapsed(false);
+    setArticleIndex((prev) => (prev + 1) % NEWS_ARTICLES.length);
+  }, [stopPlayback]);
+
   const goToSituation = useCallback(
     (index: number) => {
       stopPlayback();
@@ -874,8 +921,9 @@ export default function CoachApp() {
       stopPlayback();
       setModelAudio(null);
       setSettings((prev) => ({ ...prev, scenarioId: id, customTopic: topic }));
-      // The passage card has to be open before they can read it.
+      // The reading card has to be open before they can read it.
       if (id === "read_aloud") setPassageCollapsed(false);
+      if (id === "news-read") setArticleCollapsed(false);
     },
     [stopPlayback]
   );
@@ -894,7 +942,9 @@ export default function CoachApp() {
       ? REPEAT_STATUS[status]
       : situationMode
         ? SITUATION_STATUS[status]
-        : STATUS_LINE[status];
+        : newsMode
+          ? NEWS_STATUS[status]
+          : STATUS_LINE[status];
   const azureAvailable =
     settings.azureEnabled && (!!settings.azureKey.trim() || !!health?.azureServerKey);
   const needsKey = hydrated && !settings.openaiKey.trim() && health !== null && !health.openaiServerKey;
@@ -1060,6 +1110,23 @@ export default function CoachApp() {
         </div>
       ) : null}
 
+      {newsMode ? (
+        <div className="px-4 pt-3">
+          <ArticleCard
+            article={article}
+            index={articleIndex}
+            total={NEWS_ARTICLES.length}
+            collapsed={articleCollapsed}
+            onToggle={() => setArticleCollapsed((v) => !v)}
+            onNext={nextArticle}
+            onListen={() => void listenToModel("article", articleText(article))}
+            loading={modelLoading}
+            playing={modelAudio?.key === "article"}
+            disabled={status === "recording" || status === "processing"}
+          />
+        </div>
+      ) : null}
+
       {/* transcript */}
       <main
         ref={scrollRef}
@@ -1067,14 +1134,14 @@ export default function CoachApp() {
       >
         {showHero ? (
           <div className="animate-fade">
-            {readAloud || repeatMode || situationMode ? null : (
+            {readAloud || repeatMode || situationMode || newsMode ? null : (
               <div className="flex flex-col items-center text-center">
                 <CoachAvatar status="ready" size={58} live={false} />
                 <h1 className="mt-3 text-[21px] font-semibold leading-tight tracking-tight text-white">
                   말하면, 바로 교정받고
                   <br />
                   <span className="bg-gradient-to-r from-aqua via-sky to-violet bg-clip-text text-transparent">
-                    네 가지로 연습하기
+                    다섯 가지로 연습하기
                   </span>
                 </h1>
                 <p className="mt-1.5 max-w-[300px] text-[11.5px] leading-relaxed text-white/45">
@@ -1090,6 +1157,8 @@ export default function CoachApp() {
                   type="button"
                   onClick={() => selectScenario(s.id, settings.customTopic)}
                   className={`flex flex-col items-start rounded-xl border px-2.5 py-2 text-left transition ${
+                    SCENARIOS.length % 2 === 1 && i === SCENARIOS.length - 1 ? "col-span-2" : ""
+                  } ${
                     settings.scenarioId === s.id
                       ? "border-aqua/40 bg-aqua/[0.08]"
                       : "border-white/[0.08] bg-white/[0.03] active:scale-[0.99]"
@@ -1152,6 +1221,8 @@ export default function CoachApp() {
                   ? "위 지문을 소리 내어 읽으면 단어 하나하나 대조해서 짚어 드려요."
                   : settings.scenarioId === "repeat_sentence"
                     ? "위 문장을 들어 보고 그대로 따라 읽으면 그 한 문장만 집중해서 봐 드려요."
+                    : settings.scenarioId === "news-read"
+                      ? "위 기사를 소리 내어 읽으면 원문과 다른 곳, 숫자·경제 용어 발음을 짚어 드려요."
                     : "위 상황에 맞게 대답하면 코치가 상대역으로 받아 줘요."}
               </p>
             )}
@@ -1173,16 +1244,19 @@ export default function CoachApp() {
                   ? "따라 읽기 시작"
                   : settings.scenarioId === "situation"
                     ? "상황 시작"
-                    : "코치가 먼저 말 걸기"}
+                    : settings.scenarioId === "news-read"
+                      ? "기사 읽기 시작"
+                      : "코치가 먼저 말 걸기"}
             </button>
           </div>
         ) : (
           <div className="space-y-3.5">
-            {turns.length === 0 && readAloud ? (
+            {turns.length === 0 && (readAloud || newsMode) ? (
               <div className="rounded-2xl border border-white/[0.07] bg-white/[0.025] px-3.5 py-3 text-center animate-fade">
                 <p className="text-[12px] leading-relaxed text-white/45">
-                  위 지문을 소리 내어 읽어 보세요. 마이크를 눌러 시작하고, 다 읽으면 다시 누르세요. 단어
-                  하나하나 지문과 대조해서 어긋난 곳을 짚어 드릴게요.
+                  {newsMode
+                    ? "위 기사를 소리 내어 읽어 보세요. 마이크를 눌러 시작하고, 다 읽으면 다시 누르세요. 원문과 다른 곳과 숫자·경제 용어 발음을 짚어 드릴게요."
+                    : "위 지문을 소리 내어 읽어 보세요. 마이크를 눌러 시작하고, 다 읽으면 다시 누르세요. 단어 하나하나 지문과 대조해서 어긋한 곳을 짚어 드릴게요."}
                 </p>
               </div>
             ) : null}
