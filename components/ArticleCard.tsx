@@ -98,16 +98,16 @@ export default function ArticleCard({
       {!collapsed ? (
         <div
           ref={scrollRef}
-          className="no-scrollbar max-h-[38dvh] overflow-y-auto overscroll-contain px-4 pb-1"
+          className="no-scrollbar max-h-[44dvh] overflow-y-auto overscroll-contain px-4 pb-1"
         >
-          <p className="rounded-xl bg-amber/[0.07] px-2.5 py-1.5 text-[10.5px] leading-relaxed text-amber/85">
+          <p className="rounded-xl bg-amber/[0.07] px-2.5 py-1 text-[10.5px] leading-snug text-amber/85">
             {article.summaryKo}
           </p>
 
-          <div className="mt-2.5 space-y-1.5 text-[15.5px] leading-[1.7] text-white/[0.88]">
+          <div className="mt-2 space-y-1 text-[15px] leading-[1.6] text-white/[0.88]">
             {lines.map((line, i) => (
               <p key={`${article.id}-${i}`} className="flex gap-2">
-                <span className="mt-[3px] w-3 shrink-0 text-[9px] font-semibold tabular-nums leading-[1.9] text-white/20">
+                <span className="mt-[2px] w-3 shrink-0 text-[9px] font-semibold tabular-nums leading-[1.8] text-white/20">
                   {i + 1}
                 </span>
                 <span>{line}</span>
@@ -115,7 +115,7 @@ export default function ArticleCard({
             ))}
           </div>
 
-          <p className="mt-3 border-t border-white/[0.06] pt-2 text-[10.5px] italic leading-relaxed text-amber/75">
+          <p className="mt-2.5 border-t border-white/[0.06] pt-2 text-[10px] italic leading-relaxed text-amber/75">
             읽을 때 신경 쓸 점: {article.tipKo}
           </p>
           <p className="mt-1 text-[9px] text-white/20">
