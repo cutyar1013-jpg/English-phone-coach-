@@ -14,6 +14,8 @@ export interface Scenario {
   enLabel: string;
   emoji: string;
   blurb: string;
+  /** one short line for the mode grid on the start screen */
+  hint: string;
   brief: string;
   starter: string;
   accent: string;

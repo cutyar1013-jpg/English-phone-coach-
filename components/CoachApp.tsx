@@ -1067,28 +1067,29 @@ export default function CoachApp() {
       >
         {showHero ? (
           <div className="animate-fade">
-            <div className="flex flex-col items-center pt-1 text-center">
-              <CoachAvatar status="ready" size={76} live={false} />
-              <h1 className="mt-4 text-[23px] font-semibold leading-tight tracking-tight text-white">
-                말하면, 바로 교정받고
-                <br />
-                <span className="bg-gradient-to-r from-aqua via-sky to-violet bg-clip-text text-transparent">
-                  네 가지로 연습하기
-                </span>
-              </h1>
-              <p className="mt-2 max-w-[300px] text-[12px] leading-relaxed text-white/45">
-                고를 것도, 혼자 말을 꺼낼 일도 없어요. 어떤 모드든 코치가 먼저 말을 걸고, 강세와
-                연음 하나까지 짚어 줍니다.
-              </p>
-            </div>
+            {readAloud || repeatMode || situationMode ? null : (
+              <div className="flex flex-col items-center text-center">
+                <CoachAvatar status="ready" size={58} live={false} />
+                <h1 className="mt-3 text-[21px] font-semibold leading-tight tracking-tight text-white">
+                  말하면, 바로 교정받고
+                  <br />
+                  <span className="bg-gradient-to-r from-aqua via-sky to-violet bg-clip-text text-transparent">
+                    네 가지로 연습하기
+                  </span>
+                </h1>
+                <p className="mt-1.5 max-w-[300px] text-[11.5px] leading-relaxed text-white/45">
+                  고를 것도, 혼자 말을 꺼낼 일도 없어요. 어떤 모드든 코치가 먼저 말을 걸어요.
+                </p>
+              </div>
+            )}
 
-            <div className="mt-4 grid w-full grid-cols-2 gap-2">
+            <div className="mt-3 grid w-full grid-cols-2 gap-2">
               {SCENARIOS.map((s, i) => (
                 <button
                   key={s.id}
                   type="button"
                   onClick={() => selectScenario(s.id, settings.customTopic)}
-                  className={`flex flex-col items-start rounded-2xl border px-3 py-2.5 text-left transition ${
+                  className={`flex flex-col items-start rounded-xl border px-2.5 py-2 text-left transition ${
                     settings.scenarioId === s.id
                       ? "border-aqua/40 bg-aqua/[0.08]"
                       : "border-white/[0.08] bg-white/[0.03] active:scale-[0.99]"
@@ -1096,7 +1097,7 @@ export default function CoachApp() {
                 >
                   <span className="flex w-full items-center gap-1.5">
                     <span
-                      className={`flex h-4 w-4 items-center justify-center rounded-full text-[9px] font-bold tabular-nums ${
+                      className={`flex h-4 w-4 shrink-0 items-center justify-center rounded-full text-[9px] font-bold tabular-nums ${
                         settings.scenarioId === s.id
                           ? "bg-aqua text-ink-950"
                           : "bg-white/10 text-white/50"
@@ -1104,35 +1105,37 @@ export default function CoachApp() {
                     >
                       {i + 1}
                     </span>
-                    <span className="text-[14px]">{s.emoji}</span>
+                    <span className="text-[13px]">{s.emoji}</span>
                     <span
-                      className={`text-[12px] font-semibold leading-tight ${
+                      className={`truncate text-[12px] font-semibold leading-tight ${
                         settings.scenarioId === s.id ? "text-aqua" : "text-white/80"
                       }`}
                     >
                       {s.short}
                     </span>
                   </span>
-                  <span className="mt-1.5 text-[9.5px] leading-snug text-white/35">{s.blurb}</span>
+                  <span className="mt-1 truncate text-[9.5px] leading-tight text-white/35">
+                    {s.hint}
+                  </span>
                 </button>
               ))}
             </div>
 
             {settings.scenarioId === "free-talk" ? (
-              <div className="mt-3 rounded-2xl border border-aqua/20 bg-aqua/[0.05] px-3.5 py-3 text-left">
+              <div className="mt-2.5 rounded-2xl border border-aqua/20 bg-aqua/[0.05] px-3 py-2.5 text-left">
                 <div className="flex items-center justify-between gap-2">
-                  <p className="text-[9.5px] font-semibold uppercase tracking-[0.12em] text-aqua/80">
+                  <p className="text-[9px] font-semibold uppercase tracking-[0.12em] text-aqua/80">
                     코치의 첫마디
                   </p>
                   <button
                     type="button"
                     onClick={() => setOpenerIndex((i) => i + 1)}
-                    className="shrink-0 text-[10.5px] text-white/45 active:scale-95"
+                    className="shrink-0 text-[10px] text-white/45 active:scale-95"
                   >
                     다른 질문 ↻
                   </button>
                 </div>
-                <p className="mt-1.5 text-[14px] leading-relaxed text-white/90">“{opener}”</p>
+                <p className="mt-1 text-[13px] leading-relaxed text-white/90">“{opener}”</p>
                 <input
                   value={settings.customTopic}
                   onChange={(e) =>
@@ -1140,11 +1143,11 @@ export default function CoachApp() {
                   }
                   maxLength={120}
                   placeholder="다뤄 보고 싶은 주제 (선택)"
-                  className="input mt-2.5 text-[12.5px]"
+                  className="input mt-2 text-[12px]"
                 />
               </div>
             ) : (
-              <p className="mt-3 text-[11.5px] leading-relaxed text-white/40">
+              <p className="mt-2.5 text-[11px] leading-relaxed text-white/40">
                 {settings.scenarioId === "read_aloud"
                   ? "위 지문을 소리 내어 읽으면 단어 하나하나 대조해서 짚어 드려요."
                   : settings.scenarioId === "repeat_sentence"
@@ -1159,7 +1162,7 @@ export default function CoachApp() {
                 unlockAudio();
                 void startCall(true);
               }}
-              className="btn-primary mt-3 w-full py-3.5 text-[15px]"
+              className="btn-primary mt-2.5 w-full py-3 text-[14.5px]"
             >
               <span className="flex h-5 w-5 items-center justify-center rounded-full bg-ink-950/15">
                 <PlayIcon className="h-2.5 w-2.5" />

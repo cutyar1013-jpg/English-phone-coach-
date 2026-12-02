@@ -18,6 +18,7 @@ export const SCENARIOS: Scenario[] = [
     emoji: "📖",
     accent: "from-violet/25 to-amber/10",
     blurb: "짧은 고전 한 토막을 소리 내어 읽고, 강세·끊어 읽기·잘못 읽은 단어를 교정받아요.",
+    hint: "고전 한 토막 낭독",
     brief: `READ-ALOUD LITERATURE COACHING.
 They read a two- to four-sentence excerpt from a classic English novel out loud. The printed passage is supplied with the turn: treat it as the script they were reading, compare their speech with it word by word, and report what they skipped, substituted or misread, which sounds were wrong, and how the phrasing and breathing should go. Do not hold a chat about the book — coach the reading itself.`,
     starter:
@@ -31,6 +32,7 @@ They read a two- to four-sentence excerpt from a classic English novel out loud.
     emoji: "💬",
     accent: "from-aqua/25 to-sky/10",
     blurb: "코치가 먼저 말을 걸어요. 하고 싶은 이야기를 편하게, 원어민 속도로.",
+    hint: "코치가 먼저 말 걸기",
     brief: `CASUAL FREE CONVERSATION — YOU CARRY IT.
 They are not used to opening a conversation from nothing, so never wait for them to find a topic. Take the lead: every turn, react to what they said, add one thought of your own, and hand back ONE concrete, easy-to-answer question so all they have to do is answer. Follow whatever they bring up — work, their baby, food, culture, travel, a film, an argument they had. Be curious and a little opinionated so the conversation has texture. Push back sometimes; agree sometimes. If they answer with one word, do the work: offer them two possible angles and ask which one is true. The point is a real conversation at native speed, not an interview.`,
     starter:
@@ -44,6 +46,7 @@ They are not used to opening a conversation from nothing, so never wait for them
     emoji: "🗣️",
     accent: "from-sky/25 to-violet/10",
     blurb: "실제로 쓰는 짧은 미국식 문장 하나를 듣고 그대로 따라 읽어요. 발음·강세·연음만 집어서.",
+    hint: "문장 하나 따라 읽기",
     brief: `SENTENCE REPEAT DRILL.
 One short, practical American-English line is on screen and supplied with the turn. They listen to it, then repeat it. Your job is a take-by-take repair of that single line: word accuracy, the vowels and consonants that drifted, linking and flap T, weak forms, and where the stress and the pitch movement sit. Keep the whole spoken reply to one or two sentences so they can take another turn immediately.`,
     starter:
@@ -57,6 +60,7 @@ One short, practical American-English line is on screen and supplied with the tu
     emoji: "🎬",
     accent: "from-amber/25 to-coral/10",
     blurb: "카페·호텔·공항 같은 상황을 코치가 연기해요. 실제 상황처럼 주고받고 피드백받아요.",
+    hint: "상황 속에서 대화하기",
     brief: `EVERYDAY SITUATION ROLE-PLAY.
 The scene is supplied with the turn. Play the person on the other side of the counter — barista, front-desk clerk, gate agent, server, pharmacist, a stranger in an elevator — at natural speed, in character, with the small talk and the small obstacles a real one would bring (asking for a size, a name, a card, a seat preference; mishearing once; offering an alternative). Stay in the scene until they finish the business at hand, then coach. React in character first, then in the feedback pull out the phrasing a native customer would use and the pronunciation that got in the way.`,
     starter:
