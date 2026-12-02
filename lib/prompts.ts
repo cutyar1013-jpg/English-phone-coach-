@@ -60,8 +60,8 @@ export function buildSystemPrompt(
       : reference && kind === "article"
         ? `\nTHE CNBC ARTICLE THEY ARE READING ALOUD\n"""\n${reference}\n"""\n${ARTICLE_RULES}\n`
         : reference && kind === "sentence"
-        ? `\nTHE LINE THEY WERE ASKED TO REPEAT\n"""\n${reference}\n"""\n${SENTENCE_RULES}\n`
-        : "";
+          ? `\nTHE LINE THEY WERE ASKED TO REPEAT\n"""\n${reference}\n"""\n${SENTENCE_RULES}\n`
+          : "";
 
   const situationBlock = situation
     ? `\nTHE SITUATION ON SCREEN — ${situation.label} (${situation.role})\n${situation.enScene}\nYou open the scene with: "${situation.opening}"\n`
