@@ -18,6 +18,13 @@ export interface AppSettings {
 export const SETTINGS_KEY = "echo.settings.v1";
 export const SESSION_KEY = "echo.session.v1";
 
+/** Modes that still exist. Anything else saved by an older build falls back. */
+const SCENARIO_IDS: ScenarioId[] = ["read_aloud", "free-talk", "repeat_sentence", "situation"];
+
+function normalizeScenarioId(value: unknown): ScenarioId {
+  return SCENARIO_IDS.includes(value as ScenarioId) ? (value as ScenarioId) : "free-talk";
+}
+
 export const DEFAULT_SETTINGS: AppSettings = {
   openaiKey: "",
   textModel: "gpt-4o",
@@ -39,7 +46,13 @@ export function loadSettings(): AppSettings {
     const raw = window.localStorage.getItem(SETTINGS_KEY);
     if (!raw) return DEFAULT_SETTINGS;
     const parsed = JSON.parse(raw) as Partial<AppSettings>;
-    return { ...DEFAULT_SETTINGS, ...parsed };
+    // Old builds had six modes; only the surviving id is kept, the rest of the
+    // saved settings (the API key above all) is carried over untouched.
+    return {
+      ...DEFAULT_SETTINGS,
+      ...parsed,
+      scenarioId: normalizeScenarioId(parsed.scenarioId),
+    };
   } catch {
     return DEFAULT_SETTINGS;
   }

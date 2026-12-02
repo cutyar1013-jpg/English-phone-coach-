@@ -11,7 +11,9 @@ import {
 } from "@/lib/audio";
 import { base64ToBlob, countWords, formatClock, formatDuration, uid } from "@/lib/format";
 import { PASSAGES, passageAt, passageText } from "@/lib/passages";
-import { getScenario, SCENARIOS } from "@/lib/scenarios";
+import { SENTENCE_DRILLS, sentenceAt } from "@/lib/sentences";
+import { SITUATIONS, situationAt } from "@/lib/situations";
+import { freeTalkOpener, getScenario, SCENARIOS } from "@/lib/scenarios";
 import {
   DEFAULT_SETTINGS,
   SESSION_KEY,
@@ -23,6 +25,7 @@ import {
 import type {
   CoachResponse,
   HealthResponse,
+  ReferenceKind,
   ScenarioId,
   Turn,
 } from "@/lib/types";
@@ -35,7 +38,9 @@ import MicButton from "./MicButton";
 import PassageCard from "./PassageCard";
 import ReviewSheet from "./ReviewSheet";
 import ScenarioSheet from "./ScenarioSheet";
+import SentenceCard from "./SentenceCard";
 import SettingsSheet from "./SettingsSheet";
+import SituationCard from "./SituationCard";
 import {
   GearIcon,
   HistoryIcon,
@@ -71,7 +76,28 @@ const READ_ALOUD_STATUS: Record<CallStatus, string> = {
   speaking: "코치가 말하는 중 · 마이크를 누르면 끼어들 수 있어요",
 };
 
+const REPEAT_STATUS: Record<CallStatus, string> = {
+  idle: "마이크를 누르고 문장을 따라 읽어 보세요",
+  ready: "문장을 읽으세요 · 다 읽으면 다시 누르세요",
+  recording: "읽는 중 · 다 읽으면 눌러서 전송",
+  processing: "문장과 하나하나 맞춰 보는 중",
+  speaking: "코치가 말하는 중 · 마이크를 누르면 끼어들 수 있어요",
+};
+
+const SITUATION_STATUS: Record<CallStatus, string> = {
+  idle: "마이크를 누르면 상황 대화가 시작돼요",
+  ready: "상황에 맞게 대답해 보세요",
+  recording: "듣고 있어요…",
+  processing: "무슨 말인지 정리하는 중",
+  speaking: "코치가 말하는 중 · 마이크를 누르면 끼어들 수 있어요",
+};
+
 const PASSAGE_KEY = "echo.passage.v1";
+const SENTENCE_KEY = "echo.sentence.v1";
+const SITUATION_KEY = "echo.situation.v1";
+
+/** Which card is playing a model reading right now. */
+type ModelKey = "passage" | "sentence" | "situation";
 
 export default function CoachApp() {
   const [settings, setSettings] = useState<AppSettings>(DEFAULT_SETTINGS);
@@ -91,14 +117,23 @@ export default function CoachApp() {
   const [secureContext, setSecureContext] = useState(true);
   const [passageIndex, setPassageIndex] = useState(0);
   const [passageCollapsed, setPassageCollapsed] = useState(false);
-  const [passageLoading, setPassageLoading] = useState(false);
-  const [passageUrl, setPassageUrl] = useState<string | null>(null);
+  const [modelLoading, setModelLoading] = useState(false);
+  const [sentenceIndex, setSentenceIndex] = useState(0);
+  const [situationIndex, setSituationIndex] = useState(0);
+  const [openerIndex, setOpenerIndex] = useState(0);
+  /** the model reading currently loaded: which card it belongs to, and its url */
+  const [modelAudio, setModelAudio] = useState<{ key: ModelKey; url: string } | null>(null);
   /** the one feedback card left open — the newest one after every turn */
   const [openFeedbackId, setOpenFeedbackId] = useState<string | null>(null);
 
-  // Read Aloud state, declared before the callbacks that close over them.
+  // Mode state, declared before the callbacks that close over them.
   const readAloud = settings.scenarioId === "read_aloud";
+  const repeatMode = settings.scenarioId === "repeat_sentence";
+  const situationMode = settings.scenarioId === "situation";
   const passage = passageAt(passageIndex);
+  const drill = sentenceAt(sentenceIndex);
+  const situation = situationAt(situationIndex);
+  const opener = freeTalkOpener(settings.customTopic, openerIndex);
 
   const statusRef = useRef<CallStatus>("idle");
   const settingsRef = useRef<AppSettings>(DEFAULT_SETTINGS);
@@ -152,11 +187,18 @@ export default function CoachApp() {
     settingsRef.current = loaded;
 
     try {
-      const rawPassage = window.localStorage.getItem(PASSAGE_KEY);
-      if (rawPassage !== null) {
-        const n = Number.parseInt(rawPassage, 10);
-        if (Number.isFinite(n) && n >= 0) setPassageIndex(n);
-      }
+      const readIndex = (key: string): number | null => {
+        const raw = window.localStorage.getItem(key);
+        if (raw === null) return null;
+        const n = Number.parseInt(raw, 10);
+        return Number.isFinite(n) && n >= 0 ? n : null;
+      };
+      const p = readIndex(PASSAGE_KEY);
+      if (p !== null) setPassageIndex(p);
+      const s = readIndex(SENTENCE_KEY);
+      if (s !== null) setSentenceIndex(s);
+      const sit = readIndex(SITUATION_KEY);
+      if (sit !== null) setSituationIndex(sit);
     } catch {
       /* ignore */
     }
@@ -201,10 +243,12 @@ export default function CoachApp() {
     if (!hydrated) return;
     try {
       window.localStorage.setItem(PASSAGE_KEY, String(passageIndex));
+      window.localStorage.setItem(SENTENCE_KEY, String(sentenceIndex));
+      window.localStorage.setItem(SITUATION_KEY, String(situationIndex));
     } catch {
       /* quota — ignore */
     }
-  }, [passageIndex, hydrated]);
+  }, [passageIndex, sentenceIndex, situationIndex, hydrated]);
 
   /* ── persist transcript (audio blobs are intentionally not stored) ── */
   useEffect(() => {
@@ -225,18 +269,19 @@ export default function CoachApp() {
   useEffect(() => {
     const el = scrollRef.current;
     if (!el) return;
+    // Reading and repeating are about the feedback card, so bring that to the
+    // top instead of the bottom of a long card.
+    const focusFeedback = readAloud || repeatMode;
     const id = window.setTimeout(() => {
-      // In Read Aloud the point of the turn is the feedback card, so bring
-      // that to the top instead of the bottom of a long card.
-      const anchor = readAloud ? feedbackAnchorRef.current : null;
+      const anchor = focusFeedback ? feedbackAnchorRef.current : null;
       if (anchor) {
         anchor.scrollIntoView({ block: "start", behavior: "smooth" });
       } else {
         el.scrollTo({ top: el.scrollHeight, behavior: "smooth" });
       }
-    }, readAloud ? 200 : 80);
+    }, focusFeedback ? 200 : 80);
     return () => window.clearTimeout(id);
-  }, [turns.length, status, readAloud, openFeedbackId]);
+  }, [turns.length, status, readAloud, repeatMode, openFeedbackId]);
 
   /* ── toast auto-hide ──────────────────────────────────────────────── */
   useEffect(() => {
@@ -281,8 +326,8 @@ export default function CoachApp() {
     async (url: string, turnId?: string) => {
       const el = audioRef.current;
       if (!el) return;
-      // Any other clip (a coach reply, a phrase model) ends the passage playback state.
-      setPassageUrl((prev) => (prev && prev !== url ? null : prev));
+      // Any other clip (a coach reply, a phrase model) ends the card playback state.
+      setModelAudio((prev) => (prev && prev.url !== url ? null : prev));
       el.src = url;
       try {
         await el.play();
@@ -348,18 +393,27 @@ export default function CoachApp() {
       unlockAudio();
 
       if (turnsRef.current.length === 0) {
-        const scenario = getScenario(settingsRef.current.scenarioId);
+        const s = settingsRef.current;
+        // Every mode has a line the coach says first, so the learner never has
+        // to invent an opening. 상황 대화 opens inside the scene, 자유 대화 opens
+        // with a question they only have to answer.
+        const opening =
+          s.scenarioId === "situation"
+            ? situation.opening
+            : s.scenarioId === "free-talk"
+              ? freeTalkOpener(s.customTopic, openerIndex)
+              : getScenario(s.scenarioId).starter;
         const greeting: Turn = {
           id: uid(),
           role: "coach",
-          text: scenario.starter,
+          text: opening,
           at: Date.now(),
         };
         setTurns([greeting]);
-        if (withVoice) void speakInto(greeting.id, scenario.starter);
+        if (withVoice) void speakInto(greeting.id, opening);
       }
     },
-    [setStatusSafe, speakInto, unlockAudio]
+    [openerIndex, setStatusSafe, situation, speakInto, unlockAudio]
   );
 
   const cleanupCapture = useCallback(() => {
@@ -386,11 +440,21 @@ export default function CoachApp() {
       }
 
       const s = settingsRef.current;
+      const mode = s.scenarioId;
       // Read Aloud: the reading is over, so give the screen to the feedback.
-      if (s.scenarioId === "read_aloud") setPassageCollapsed(true);
+      if (mode === "read_aloud") setPassageCollapsed(true);
       const azureConfigured =
         s.azureEnabled && (!!s.azureKey.trim() || !!healthRef.current?.azureServerKey);
-      const readReference = s.scenarioId === "read_aloud" ? passageText(passage) : "";
+      // The printed text this turn was read from — a literature excerpt or one
+      // drill line. Both go to the coach (and to Azure) as the reference.
+      const referenceKind: ReferenceKind | null =
+        mode === "read_aloud" ? "passage" : mode === "repeat_sentence" ? "sentence" : null;
+      const readReference =
+        referenceKind === "passage"
+          ? passageText(passage)
+          : referenceKind === "sentence"
+            ? drill.text
+            : "";
 
       let upload: Blob = rawBlob;
       let filename = `speech.${extensionForMime(baseMime(rawBlob.type))}`;
@@ -417,7 +481,7 @@ export default function CoachApp() {
         "payload",
         JSON.stringify({
           scenarioId: s.scenarioId,
-          topic: s.scenarioId === "custom" ? s.customTopic : "",
+          topic: mode === "free-talk" ? s.customTopic : "",
           history,
           voice: s.voice,
           speed: s.speed,
@@ -425,6 +489,8 @@ export default function CoachApp() {
           durationSec,
           azure: { enabled: !!wav },
           referenceText: readReference || undefined,
+          referenceKind: referenceKind ?? undefined,
+          situationId: mode === "situation" ? situation.id : undefined,
         })
       );
 
@@ -441,7 +507,7 @@ export default function CoachApp() {
 
         if (!res.ok || !data.ok) {
           setStatusSafe("ready");
-          if (s.scenarioId === "read_aloud") setPassageCollapsed(false);
+          if (mode === "read_aloud") setPassageCollapsed(false);
           if (data.error === "missing_openai_key" || data.error === "invalid_openai_key") {
             setKeyMissing(true);
             setSettingsOpen(true);
@@ -452,7 +518,7 @@ export default function CoachApp() {
 
         if (data.emptySpeech || !data.transcript) {
           setStatusSafe("ready");
-          if (s.scenarioId === "read_aloud") setPassageCollapsed(false);
+          if (mode === "read_aloud") setPassageCollapsed(false);
           setToast("말을 알아듣지 못했어요. 마이크에 조금 더 가까이 대고 한 번만 더 해 주세요.");
           return;
         }
@@ -466,7 +532,13 @@ export default function CoachApp() {
           feedback: data.feedback,
           assessment: data.assessment ?? null,
           referenceText: readReference || undefined,
-          referenceTitle: readReference ? passage.title : undefined,
+          referenceTitle:
+            referenceKind === "passage"
+              ? passage.title
+              : referenceKind === "sentence"
+                ? "한 문장 따라 읽기"
+                : undefined,
+          referenceKind: referenceKind ?? undefined,
         };
         const coachTurn: Turn = {
           id: uid(),
@@ -498,11 +570,11 @@ export default function CoachApp() {
         }
       } catch {
         setStatusSafe("ready");
-        if (s.scenarioId === "read_aloud") setPassageCollapsed(false);
+        if (mode === "read_aloud") setPassageCollapsed(false);
         setError("네트워크가 불안정해요. 연결을 확인하고 다시 시도해 주세요.");
       }
     },
-    [passage, playUrl, setStatusSafe, trackUrl]
+    [drill, passage, playUrl, setStatusSafe, situation, trackUrl]
   );
 
   const startRecording = useCallback(async () => {
@@ -518,7 +590,7 @@ export default function CoachApp() {
 
     if (statusRef.current === "idle") await startCall(false);
     stopPlayback();
-    setPassageUrl(null);
+    setModelAudio(null);
     // Reading needs the text on screen, even if it was collapsed after the last turn.
     if (settingsRef.current.scenarioId === "read_aloud") setPassageCollapsed(false);
 
@@ -664,36 +736,69 @@ export default function CoachApp() {
 
   const nextPassage = useCallback(() => {
     stopPlayback();
-    setPassageUrl(null);
+    setModelAudio(null);
     // A new passage has to be readable, so open the card again.
     setPassageCollapsed(false);
     setPassageIndex((prev) => (prev + 1) % PASSAGES.length);
   }, [stopPlayback]);
 
-  const listenToPassage = useCallback(async () => {
-    if (passageUrl) {
+  const nextSentence = useCallback(() => {
+    stopPlayback();
+    setModelAudio(null);
+    setSentenceIndex((prev) => (prev + 1) % SENTENCE_DRILLS.length);
+  }, [stopPlayback]);
+
+  const goToSituation = useCallback(
+    (index: number) => {
       stopPlayback();
-      setPassageUrl(null);
-      return;
-    }
-    if (statusRef.current === "recording") return;
-    setPassageLoading(true);
-    try {
-      stopPlayback();
-      const audio = await requestTts(passageText(passage), settingsRef.current);
-      if (!audio) {
-        setToast("모범 낭독 음성을 불러오지 못했어요. OpenAI 키를 확인해 주세요.");
+      setModelAudio(null);
+      const count = SITUATIONS.length;
+      const next = ((Math.trunc(index) % count) + count) % count;
+      setSituationIndex(next);
+      const scene = situationAt(next);
+      // Mid-call the scene has to change out loud, or the learner is left looking
+      // at a new card with nothing to answer.
+      if (statusRef.current !== "idle" && turnsRef.current.length > 0) {
+        const turn: Turn = { id: uid(), role: "coach", text: scene.opening, at: Date.now() };
+        setTurns((prev) => [...prev, turn]);
+        if (settingsRef.current.autoPlay) void speakInto(turn.id, scene.opening);
+      }
+    },
+    [speakInto, stopPlayback]
+  );
+
+  const nextSituation = useCallback(() => {
+    goToSituation(situationIndex + 1);
+  }, [goToSituation, situationIndex]);
+
+  /** Load (or stop) the model reading for one card: the passage, the drill line, or a scene's opener. */
+  const listenToModel = useCallback(
+    async (key: ModelKey, text: string) => {
+      if (modelAudio?.key === key) {
+        stopPlayback();
+        setModelAudio(null);
         return;
       }
-      const url = trackUrl(URL.createObjectURL(base64ToBlob(audio.base64, audio.mime)));
-      setPassageUrl(url);
-      await playUrl(url);
-    } catch {
-      setToast("모범 낭독 음성을 불러오지 못했어요.");
-    } finally {
-      setPassageLoading(false);
-    }
-  }, [passage, passageUrl, playUrl, requestTts, stopPlayback, trackUrl]);
+      if (statusRef.current === "recording") return;
+      setModelLoading(true);
+      try {
+        stopPlayback();
+        const audio = await requestTts(text, settingsRef.current);
+        if (!audio) {
+          setToast("모범 음성을 불러오지 못했어요. OpenAI 키를 확인해 주세요.");
+          return;
+        }
+        const url = trackUrl(URL.createObjectURL(base64ToBlob(audio.base64, audio.mime)));
+        setModelAudio({ key, url });
+        await playUrl(url);
+      } catch {
+        setToast("모범 음성을 불러오지 못했어요.");
+      } finally {
+        setModelLoading(false);
+      }
+    },
+    [modelAudio, playUrl, requestTts, stopPlayback, trackUrl]
+  );
 
   const previewVoice = useCallback(
     async (draft: AppSettings) => {
@@ -760,15 +865,20 @@ export default function CoachApp() {
     setTurns([]);
     setCallSeconds(0);
     setRecSeconds(0);
-    setPassageUrl(null);
+    setModelAudio(null);
     setStatusSafe("idle");
   }, [cleanupCapture, setStatusSafe, stopPlayback]);
 
-  const selectScenario = useCallback((id: ScenarioId, topic: string) => {
-    setSettings((prev) => ({ ...prev, scenarioId: id, customTopic: topic }));
-    // The passage card has to be open before they can read it.
-    if (id === "read_aloud") setPassageCollapsed(false);
-  }, []);
+  const selectScenario = useCallback(
+    (id: ScenarioId, topic: string) => {
+      stopPlayback();
+      setModelAudio(null);
+      setSettings((prev) => ({ ...prev, scenarioId: id, customTopic: topic }));
+      // The passage card has to be open before they can read it.
+      if (id === "read_aloud") setPassageCollapsed(false);
+    },
+    [stopPlayback]
+  );
 
   useEffect(() => {
     return () => {
@@ -778,7 +888,13 @@ export default function CoachApp() {
   }, [cleanupCapture]);
 
   const scenario = getScenario(settings.scenarioId);
-  const statusLine = readAloud ? READ_ALOUD_STATUS[status] : STATUS_LINE[status];
+  const statusLine = readAloud
+    ? READ_ALOUD_STATUS[status]
+    : repeatMode
+      ? REPEAT_STATUS[status]
+      : situationMode
+        ? SITUATION_STATUS[status]
+        : STATUS_LINE[status];
   const azureAvailable =
     settings.azureEnabled && (!!settings.azureKey.trim() || !!health?.azureServerKey);
   const needsKey = hydrated && !settings.openaiKey.trim() && health !== null && !health.openaiServerKey;
@@ -791,7 +907,7 @@ export default function CoachApp() {
     };
   }, [turns]);
 
-  const showHero = turns.length === 0 && !readAloud;
+  const showHero = turns.length === 0;
 
   return (
     <div className="relative flex h-full min-h-0 flex-1 flex-col">
@@ -897,7 +1013,7 @@ export default function CoachApp() {
         </div>
       ) : null}
 
-      {/* read aloud passage — stays on screen while the mic is open */}
+      {/* the material for the chosen mode — stays on screen while the mic is open */}
       {readAloud ? (
         <div className="px-4 pt-3">
           <PassageCard
@@ -907,9 +1023,38 @@ export default function CoachApp() {
             collapsed={passageCollapsed}
             onToggle={() => setPassageCollapsed((v) => !v)}
             onNext={nextPassage}
-            onListen={() => void listenToPassage()}
-            loading={passageLoading}
-            playing={!!passageUrl}
+            onListen={() => void listenToModel("passage", passageText(passage))}
+            loading={modelLoading}
+            playing={modelAudio?.key === "passage"}
+            disabled={status === "recording" || status === "processing"}
+          />
+        </div>
+      ) : null}
+
+      {repeatMode ? (
+        <div className="px-4 pt-3">
+          <SentenceCard
+            drill={drill}
+            index={sentenceIndex}
+            total={SENTENCE_DRILLS.length}
+            onNext={nextSentence}
+            onListen={() => void listenToModel("sentence", drill.text)}
+            loading={modelLoading}
+            playing={modelAudio?.key === "sentence"}
+            disabled={status === "recording" || status === "processing"}
+          />
+        </div>
+      ) : null}
+
+      {situationMode ? (
+        <div className="px-4 pt-3">
+          <SituationCard
+            situation={situation}
+            onSelect={goToSituation}
+            onNext={nextSituation}
+            onListen={() => void listenToModel("situation", situation.opening)}
+            loading={modelLoading}
+            playing={modelAudio?.key === "situation"}
             disabled={status === "recording" || status === "processing"}
           />
         </div>
@@ -921,45 +1066,92 @@ export default function CoachApp() {
         className="no-scrollbar min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pb-4 pt-4"
       >
         {showHero ? (
-          <div className="flex flex-col items-center pt-1 text-center animate-fade">
-            <CoachAvatar status="ready" size={84} live={false} />
-            <h1 className="mt-5 text-[24px] font-semibold leading-tight tracking-tight text-white">
-              말하면, 바로 교정받고
-              <br />
-              <span className="bg-gradient-to-r from-aqua via-sky to-violet bg-clip-text text-transparent">
-                원어민처럼 말하기
-              </span>
-            </h1>
-            <p className="mt-2.5 max-w-[290px] text-[12.5px] leading-relaxed text-white/45">
-              표현을 원어민식으로 바꿔 주고, 강세와 억양 하나까지 짚어 주는 원어민 코치와의 전화 통화.
-              상급 학습자를 위해 만들었어요.
-            </p>
+          <div className="animate-fade">
+            <div className="flex flex-col items-center pt-1 text-center">
+              <CoachAvatar status="ready" size={76} live={false} />
+              <h1 className="mt-4 text-[23px] font-semibold leading-tight tracking-tight text-white">
+                말하면, 바로 교정받고
+                <br />
+                <span className="bg-gradient-to-r from-aqua via-sky to-violet bg-clip-text text-transparent">
+                  네 가지로 연습하기
+                </span>
+              </h1>
+              <p className="mt-2 max-w-[300px] text-[12px] leading-relaxed text-white/45">
+                고를 것도, 혼자 말을 꺼낼 일도 없어요. 어떤 모드든 코치가 먼저 말을 걸고, 강세와
+                연음 하나까지 짚어 줍니다.
+              </p>
+            </div>
 
-            <div className="mt-5 grid w-full grid-cols-2 gap-2">
-              {SCENARIOS.filter((s) => s.id !== "custom").map((s) => (
+            <div className="mt-4 grid w-full grid-cols-2 gap-2">
+              {SCENARIOS.map((s, i) => (
                 <button
                   key={s.id}
                   type="button"
-                  onClick={() => selectScenario(s.id, "")}
-                  className={`flex items-center gap-2 rounded-2xl border px-3 py-2.5 text-left transition ${
-                    s.id === "read_aloud" ? "col-span-2" : ""
-                  } ${
+                  onClick={() => selectScenario(s.id, settings.customTopic)}
+                  className={`flex flex-col items-start rounded-2xl border px-3 py-2.5 text-left transition ${
                     settings.scenarioId === s.id
                       ? "border-aqua/40 bg-aqua/[0.08]"
                       : "border-white/[0.08] bg-white/[0.03] active:scale-[0.99]"
                   }`}
                 >
-                  <span className="text-base">{s.emoji}</span>
-                  <span
-                    className={`text-[11.5px] font-medium leading-tight ${
-                      settings.scenarioId === s.id ? "text-aqua" : "text-white/70"
-                    }`}
-                  >
-                    {s.short}
+                  <span className="flex w-full items-center gap-1.5">
+                    <span
+                      className={`flex h-4 w-4 items-center justify-center rounded-full text-[9px] font-bold tabular-nums ${
+                        settings.scenarioId === s.id
+                          ? "bg-aqua text-ink-950"
+                          : "bg-white/10 text-white/50"
+                      }`}
+                    >
+                      {i + 1}
+                    </span>
+                    <span className="text-[14px]">{s.emoji}</span>
+                    <span
+                      className={`text-[12px] font-semibold leading-tight ${
+                        settings.scenarioId === s.id ? "text-aqua" : "text-white/80"
+                      }`}
+                    >
+                      {s.short}
+                    </span>
                   </span>
+                  <span className="mt-1.5 text-[9.5px] leading-snug text-white/35">{s.blurb}</span>
                 </button>
               ))}
             </div>
+
+            {settings.scenarioId === "free-talk" ? (
+              <div className="mt-3 rounded-2xl border border-aqua/20 bg-aqua/[0.05] px-3.5 py-3 text-left">
+                <div className="flex items-center justify-between gap-2">
+                  <p className="text-[9.5px] font-semibold uppercase tracking-[0.12em] text-aqua/80">
+                    코치의 첫마디
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => setOpenerIndex((i) => i + 1)}
+                    className="shrink-0 text-[10.5px] text-white/45 active:scale-95"
+                  >
+                    다른 질문 ↻
+                  </button>
+                </div>
+                <p className="mt-1.5 text-[14px] leading-relaxed text-white/90">“{opener}”</p>
+                <input
+                  value={settings.customTopic}
+                  onChange={(e) =>
+                    setSettings((prev) => ({ ...prev, customTopic: e.target.value }))
+                  }
+                  maxLength={120}
+                  placeholder="다뤄 보고 싶은 주제 (선택)"
+                  className="input mt-2.5 text-[12.5px]"
+                />
+              </div>
+            ) : (
+              <p className="mt-3 text-[11.5px] leading-relaxed text-white/40">
+                {settings.scenarioId === "read_aloud"
+                  ? "위 지문을 소리 내어 읽으면 단어 하나하나 대조해서 짚어 드려요."
+                  : settings.scenarioId === "repeat_sentence"
+                    ? "위 문장을 들어 보고 그대로 따라 읽으면 그 한 문장만 집중해서 봐 드려요."
+                    : "위 상황에 맞게 대답하면 코치가 상대역으로 받아 줘요."}
+              </p>
+            )}
 
             <button
               type="button"
@@ -967,17 +1159,23 @@ export default function CoachApp() {
                 unlockAudio();
                 void startCall(true);
               }}
-              className="btn-primary mt-4 w-full py-3.5 text-[15px]"
+              className="btn-primary mt-3 w-full py-3.5 text-[15px]"
             >
               <span className="flex h-5 w-5 items-center justify-center rounded-full bg-ink-950/15">
                 <PlayIcon className="h-2.5 w-2.5" />
               </span>
-              통화 시작
+              {settings.scenarioId === "read_aloud"
+                ? "지문 읽기 시작"
+                : settings.scenarioId === "repeat_sentence"
+                  ? "따라 읽기 시작"
+                  : settings.scenarioId === "situation"
+                    ? "상황 시작"
+                    : "코치가 먼저 말 걸기"}
             </button>
           </div>
         ) : (
           <div className="space-y-3.5">
-            {readAloud && turns.length === 0 ? (
+            {turns.length === 0 && readAloud ? (
               <div className="rounded-2xl border border-white/[0.07] bg-white/[0.025] px-3.5 py-3 text-center animate-fade">
                 <p className="text-[12px] leading-relaxed text-white/45">
                   위 지문을 소리 내어 읽어 보세요. 마이크를 눌러 시작하고, 다 읽으면 다시 누르세요. 단어
@@ -1153,7 +1351,7 @@ export default function CoachApp() {
         preload="auto"
         playsInline
         onEnded={() => {
-          setPassageUrl(null);
+          setModelAudio(null);
           if (statusRef.current === "speaking") setStatusSafe("ready");
         }}
         onError={() => {

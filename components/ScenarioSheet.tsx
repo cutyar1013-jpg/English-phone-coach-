@@ -32,7 +32,7 @@ export default function ScenarioSheet({ open, onClose, scenarioId, topic, onSele
       open={open}
       onClose={onClose}
       title="오늘은 뭘 연습할까요?"
-      subtitle="통화 중에도 언제든 바꿀 수 있어요. 코치가 바로 맞춰요."
+      subtitle="네 가지만 있어요. 통화 중에도 언제든 바꿀 수 있어요."
       footer={
         <button
           type="button"
@@ -48,7 +48,7 @@ export default function ScenarioSheet({ open, onClose, scenarioId, topic, onSele
       }
     >
       <div className="space-y-2">
-        {SCENARIOS.map((s) => {
+        {SCENARIOS.map((s, i) => {
           const selected = s.id === draftId;
           return (
             <button
@@ -70,6 +70,9 @@ export default function ScenarioSheet({ open, onClose, scenarioId, topic, onSele
               </span>
               <span className="min-w-0 flex-1">
                 <span className="flex items-center gap-1.5">
+                  <span className="text-[10px] font-semibold tabular-nums text-white/30">
+                    {i + 1}
+                  </span>
                   <span className={`text-[14px] font-semibold ${selected ? "text-aqua" : "text-white/85"}`}>
                     {s.label}
                   </span>
@@ -82,18 +85,20 @@ export default function ScenarioSheet({ open, onClose, scenarioId, topic, onSele
         })}
       </div>
 
-      {draftId === "custom" ? (
+      {draftId === "free-talk" ? (
         <div className="mt-3">
-          <label className="mb-1.5 block text-[12px] text-white/55">직접 정할 상황이나 주제</label>
+          <label className="mb-1.5 block text-[12px] text-white/55">
+            다뤄 보고 싶은 주제 <span className="text-white/30">(선택)</span>
+          </label>
           <textarea
             value={draftTopic}
             onChange={(e) => setDraftTopic(e.target.value)}
-            rows={3}
-            maxLength={300}
-            placeholder="예: 숙제를 안 해 오는 학생 때문에 학부모 면담. 코치가 학부모 역할을 맡아 주세요."
+            rows={2}
+            maxLength={200}
+            placeholder="예: 학원 아이들 이야기, 요즘 고민, 주말에 본 영화 — 비워 두면 코치가 먼저 말을 걸어요."
             className="input resize-none leading-relaxed"
           />
-          <p className="mt-1 text-[10px] text-white/30">{draftTopic.length}/300</p>
+          <p className="mt-1 text-[10px] text-white/30">{draftTopic.length}/200</p>
         </div>
       ) : null}
     </Sheet>

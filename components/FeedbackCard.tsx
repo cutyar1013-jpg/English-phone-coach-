@@ -134,14 +134,19 @@ export default function FeedbackCard({
 
   if (!fb && !assessment) return null;
 
+  const isPassage = turn.referenceKind === "passage";
+  const isRepeat = turn.referenceKind === "sentence";
+
   const summary = assessment
     ? `발음 ${Math.round(assessment.pronunciation || assessment.accuracy)}점`
     : fb?.miscues.length
-      ? `지문과 다른 곳 ${fb.miscues.length}`
+      ? `${isRepeat ? "문장" : "지문"}과 다른 곳 ${fb.miscues.length}`
       : fb?.natural.length
         ? `표현 교정 ${fb.natural.length}`
         : turn.referenceText
-          ? "깔끔한 낭독"
+          ? isRepeat
+            ? "깔끔하게 따라 읽음"
+            : "깔끔한 낭독"
           : "깔끔한 발화";
 
   const modelPhrase =
@@ -192,7 +197,9 @@ export default function FeedbackCard({
 
           {fb?.miscues.length ? (
             <div>
-              <p className="label mb-2">지문과 다른 부분</p>
+              <p className="label mb-2">
+                {isRepeat ? "문장과 다른 부분" : "원문과 다른 부분"}
+              </p>
               <div className="space-y-1.5">
                 {fb.miscues.map((m, i) => (
                   <div
@@ -317,9 +324,11 @@ export default function FeedbackCard({
 
           {!hasContent ? (
             <p className="text-[12px] text-white/40">
-              {turn.referenceText
-                ? "깔끔한 낭독이에요. 모든 단어가 지문 그대로 자리를 잡았어요."
-                : "딱히 짚을 게 없던 깔끔한 발화였어요."}
+              {isRepeat
+                ? "문장 그대로 잘 읽었어요. 모든 단어가 제자리에 들어갔어요."
+                : isPassage
+                  ? "깔끔한 낭독이에요. 모든 단어가 지문 그대로 자리를 잡았어요."
+                  : "딱히 짚을 게 없던 깔끔한 발화였어요."}
             </p>
           ) : null}
 

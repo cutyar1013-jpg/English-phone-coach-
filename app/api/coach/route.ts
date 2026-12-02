@@ -11,12 +11,14 @@ import {
 } from "@/lib/openai";
 import { buildSystemPrompt, buildUserTurnContent, transcriptHint } from "@/lib/prompts";
 import { getScenario } from "@/lib/scenarios";
+import { getSituation } from "@/lib/situations";
 import { EMPTY_FEEDBACK } from "@/lib/types";
 import type {
   CoachFeedback,
   CoachPayload,
   CoachResponse,
   PronunciationAssessment,
+  ReferenceKind,
 } from "@/lib/types";
 
 export const runtime = "nodejs";
@@ -75,16 +77,25 @@ export async function POST(req: Request) {
     const scenario = getScenario(payload.scenarioId ?? "free-talk");
     const topic = (payload.topic ?? "").slice(0, 300);
     const history = sanitizeHistory(payload.history);
-    // Read Aloud: the printed passage the learner was reading. Only trusted for
-    // that scenario, trimmed hard, and never fed to Whisper as a prompt.
+    // The printed text the learner was reading — a literature excerpt (Read Aloud)
+    // or one model line (Sentence Repeat). Only trusted for those modes, trimmed
+    // hard, and never fed to Whisper as a prompt.
+    const referenceKind: ReferenceKind | null =
+      scenario.id === "read_aloud"
+        ? "passage"
+        : scenario.id === "repeat_sentence"
+          ? "sentence"
+          : null;
     const referenceText =
-      scenario.id === "read_aloud" && typeof payload.referenceText === "string"
+      referenceKind && typeof payload.referenceText === "string"
         ? payload.referenceText
             .replace(/[ \t]+/g, " ")
             .replace(/\n{3,}/g, "\n\n")
             .trim()
-            .slice(0, 4000)
+            .slice(0, referenceKind === "passage" ? 4000 : 600)
         : "";
+    // 상황별 실전 대화: which scene the coach should play, from our own list.
+    const situation = scenario.id === "situation" ? getSituation(payload.situationId) : null;
     const textModel = payload.models?.text?.trim() || process.env.OPENAI_TEXT_MODEL || "gpt-4o";
     const transcribeModel =
       payload.models?.transcribe?.trim() || process.env.OPENAI_TRANSCRIBE_MODEL || "whisper-1";
@@ -129,9 +140,17 @@ export async function POST(req: Request) {
     const coachingPromise = generateCoaching({
       apiKey,
       model: textModel,
-      system: buildSystemPrompt(scenario, topic, referenceText),
+      system: buildSystemPrompt(scenario, topic, referenceText, {
+        referenceKind: referenceKind ?? undefined,
+        situation,
+      }),
       history,
-      userContent: buildUserTurnContent(transcript, scenario.id, referenceText),
+      userContent: buildUserTurnContent(
+        transcript,
+        scenario.id,
+        referenceText,
+        referenceKind ?? undefined
+      ),
     });
 
     const azurePromise: Promise<PronunciationAssessment | null> = (async () => {

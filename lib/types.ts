@@ -1,10 +1,9 @@
-export type ScenarioId =
-  | "free-talk"
-  | "native-nuance"
-  | "teaching"
-  | "shadowing"
-  | "read_aloud"
-  | "custom";
+/**
+ * The four practice modes, in the order they appear on screen.
+ * Ids are stable: `read_aloud` and `free-talk` are kept from earlier versions
+ * so the scenarioId already saved in localStorage keeps pointing at the right mode.
+ */
+export type ScenarioId = "read_aloud" | "free-talk" | "repeat_sentence" | "situation";
 
 export interface Scenario {
   id: ScenarioId;
@@ -39,7 +38,10 @@ export interface VocabNote {
   example?: string;
 }
 
-/** A word the reader got wrong against the printed passage (Read Aloud mode). */
+/** "passage" = literature read aloud, "sentence" = one line repeated back. */
+export type ReferenceKind = "passage" | "sentence";
+
+/** A word the reader got wrong against the printed passage or model line. */
 export interface Miscue {
   /** what they actually said — empty when they skipped the word */
   read: string;
@@ -93,9 +95,10 @@ export interface Turn {
   feedback?: CoachFeedback;
   /** Azure pronunciation assessment (per user turn, optional) */
   assessment?: PronunciationAssessment | null;
-  /** the literature passage this turn was read from (Read Aloud mode) */
+  /** the literature passage or model sentence this turn was read from */
   referenceText?: string;
   referenceTitle?: string;
+  referenceKind?: ReferenceKind;
   /** ephemeral object URL for coach speech — never persisted */
   audioUrl?: string;
   /** true when the browser blocked autoplay and the user must tap */
@@ -111,8 +114,11 @@ export interface CoachPayload {
   models: { text: string; transcribe: string; tts: string };
   durationSec: number;
   azure: { enabled: boolean };
-  /** Read Aloud: the passage the learner was reading, word for word */
+  /** Read Aloud / repeat: the text the learner was reading, word for word */
   referenceText?: string;
+  referenceKind?: ReferenceKind;
+  /** 상황별 실전 대화: which situation the coach should play */
+  situationId?: string;
 }
 
 export interface CoachResponse {

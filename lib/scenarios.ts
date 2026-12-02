@@ -1,98 +1,89 @@
 import type { Scenario, ScenarioId } from "./types";
 
 /**
+ * The four practice modes, in the order they are shown. Keeping the list this
+ * short is the point: every mode has an obvious first move, so the learner never
+ * sits in front of a mic wondering what to say.
+ *
  * `label` / `short` / `blurb` are what the learner reads, so they are Korean.
  * `enLabel` and `brief` go into the English coaching prompt and stay English.
  * `starter` is spoken by the coach on the call, so it stays English too.
  */
 export const SCENARIOS: Scenario[] = [
   {
-    id: "free-talk",
-    label: "자유 대화",
-    short: "자유 대화",
-    enLabel: "Free Talk",
-    emoji: "💬",
-    accent: "from-aqua/25 to-sky/10",
-    blurb: "하고 싶은 이야기를 편하게 — 원어민 속도로.",
-    brief: `CASUAL FREE CONVERSATION.
-Follow whatever they bring up — work, culture, travel, a film, an argument they had. Be curious and a little opinionated so the conversation has texture. Push back sometimes; agree sometimes. The point is a real conversation at native speed, not an interview.`,
-    starter:
-      "Hey, it's Echo — line's open. What's going on with you today?",
-  },
-  {
-    id: "native-nuance",
-    label: "원어민 뉘앙스 & 관용구",
-    short: "원어민 뉘앙스",
-    enLabel: "Native Nuance & Idioms",
-    emoji: "🎭",
-    accent: "from-violet/25 to-aqua/10",
-    blurb: "원어민이 실제로 쓸 법한 영어로 바꿔 줘요.",
-    brief: `NATIVE NUANCE & IDIOM DRILL.
-Your job is to move their English from "correct" to "native". Each turn:
-1) React to what they said like a friend would.
-2) Offer up to 3 upgrades: the words they used vs. the words a native speaker would actually reach for — collocations, phrasal verbs, register, a well-placed idiom.
-3) Plant ONE target expression (idiom, phrasal verb, or nuance word) and ask them to use it in their next answer. Check whether they used the previous one.
-Keep idioms current and spoken — no textbook clichés ("it's raining cats and dogs"). Flag register: what works in a bar does not work in a boardroom.`,
-    starter:
-      "Okay, let's make you sound like you actually live there. Give me something you'd say at work this week and I'll rough it up into native English.",
-  },
-  {
-    id: "teaching",
-    label: "수업·학술 영어",
-    short: "수업·학술",
-    enLabel: "Teaching & Academic",
-    emoji: "🎓",
-    accent: "from-sky/25 to-violet/10",
-    blurb: "ELT 방법론, 수업 운영, 언어학 — 동료끼리 이야기하듯.",
-    brief: `PROFESSIONAL / ACADEMIC DISCUSSION WITH A PEER.
-They are an English teacher. Talk shop as a fellow professional: second-language acquisition, methodology, classroom management, assessment and washback, materials design, phonology, corpus findings, education policy. Use precise academic vocabulary (scaffolding, noticing, uptake, interlanguage, corrective feedback, washback, threshold hypothesis) without explaining it. Disagree when you have a reason. Coach them toward the register of a conference talk or a staff meeting: hedged claims, signposting, precise verbs.`,
-    starter:
-      "Hi — let's talk shop. What's been on your mind in the classroom lately?",
-  },
-  {
-    id: "shadowing",
-    label: "섀도잉 & 억양",
-    short: "섀도잉",
-    enLabel: "Shadowing & Intonation",
-    emoji: "🎵",
-    accent: "from-amber/25 to-coral/10",
-    blurb: "짧은 모범 문장을 따라 말하며 리듬과 억양을 다듬어요.",
-    brief: `SHADOWING & INTONATION DRILL.
-Give them ONE short model line per turn: 8–16 words, natural spoken English, with a clear intonation contour. Mark the stressed syllables in the line using CAPITALS, e.g. "I'd RATHER not get into it right NOW."
-Then:
-- If their audio is a repetition of your line, diagnose their delivery against it: which words lost their stress, where the linking or flap failed, whether the pitch fell where it should. Be surgical.
-- If they said something else, treat it as their own line and coach its rhythm instead, then offer the next model line.
-In pronunciation[], always name the exact syllable and give a repeatable drill. Keep the whole reply under 3 sentences so there is room for their next repetition.`,
-    starter:
-      "Ready when you are. Repeat after me and I'll tell you exactly where your rhythm drifts: \"I would have TOLD you if I'd KNOWN it MATtered.\"",
-  },
-  {
     id: "read_aloud",
-    label: "문학 낭독",
+    label: "문학 작품 낭독",
     short: "문학 낭독",
     enLabel: "Read Aloud · Literature",
     emoji: "📖",
     accent: "from-violet/25 to-amber/10",
-    blurb: "고전 지문을 소리 내어 읽고, 잘못 읽은 곳·강세·끊어 읽기를 교정받아요.",
+    blurb: "짧은 고전 한 토막을 소리 내어 읽고, 강세·끊어 읽기·잘못 읽은 단어를 교정받아요.",
     brief: `READ-ALOUD LITERATURE COACHING.
-They read a one- or two-paragraph excerpt from a classic English novel out loud. The printed passage is supplied with the turn: treat it as the script they were reading, compare their speech with it word by word, and report what they skipped, substituted or misread, which sounds were wrong, and how the phrasing and breathing should go. Do not hold a chat about the book — coach the reading itself.`,
+They read a two- to four-sentence excerpt from a classic English novel out loud. The printed passage is supplied with the turn: treat it as the script they were reading, compare their speech with it word by word, and report what they skipped, substituted or misread, which sounds were wrong, and how the phrasing and breathing should go. Do not hold a chat about the book — coach the reading itself.`,
     starter:
       "Your passage is on screen. Tap Listen for a model if you want one, then read it aloud — I'll follow the text and tell you exactly what drifted.",
   },
   {
-    id: "custom",
-    label: "직접 정하기",
-    short: "직접 입력",
-    enLabel: "Custom Topic",
-    emoji: "✨",
-    accent: "from-mint/25 to-aqua/10",
-    blurb: "원하는 상황을 직접 적으면 코치가 그 역할을 맡아요.",
-    brief: `CUSTOM SCENARIO.
-Play the role or discuss the topic the user typed in THEIR TOPIC as naturally as possible. If it is a role-play (interview, negotiation, parent meeting, conference Q&A), stay in character and keep it moving; if it is a discussion topic, be a well-informed conversation partner. Coach their phrasing and delivery exactly as in a normal coaching call.`,
+    id: "free-talk",
+    label: "자유 주제 대화",
+    short: "자유 대화",
+    enLabel: "Free Talk",
+    emoji: "💬",
+    accent: "from-aqua/25 to-sky/10",
+    blurb: "코치가 먼저 말을 걸어요. 하고 싶은 이야기를 편하게, 원어민 속도로.",
+    brief: `CASUAL FREE CONVERSATION — YOU CARRY IT.
+They are not used to opening a conversation from nothing, so never wait for them to find a topic. Take the lead: every turn, react to what they said, add one thought of your own, and hand back ONE concrete, easy-to-answer question so all they have to do is answer. Follow whatever they bring up — work, their baby, food, culture, travel, a film, an argument they had. Be curious and a little opinionated so the conversation has texture. Push back sometimes; agree sometimes. If they answer with one word, do the work: offer them two possible angles and ask which one is true. The point is a real conversation at native speed, not an interview.`,
     starter:
-      "Tell me where we're starting, and I'll follow your lead.",
+      "Hey, it's Echo — I'll start so you don't have to. What's the best thing that happened to you this week?",
+  },
+  {
+    id: "repeat_sentence",
+    label: "한 문장 따라 읽기",
+    short: "한 문장 따라",
+    enLabel: "Sentence Repeat",
+    emoji: "🗣️",
+    accent: "from-sky/25 to-violet/10",
+    blurb: "실제로 쓰는 짧은 미국식 문장 하나를 듣고 그대로 따라 읽어요. 발음·강세·연음만 집어서.",
+    brief: `SENTENCE REPEAT DRILL.
+One short, practical American-English line is on screen and supplied with the turn. They listen to it, then repeat it. Your job is a take-by-take repair of that single line: word accuracy, the vowels and consonants that drifted, linking and flap T, weak forms, and where the stress and the pitch movement sit. Keep the whole spoken reply to one or two sentences so they can take another turn immediately.`,
+    starter:
+      "The line is on screen. Tap Listen for the model, then read it back to me exactly as it is — I'll tell you which sounds to fix.",
+  },
+  {
+    id: "situation",
+    label: "상황별 실전 대화",
+    short: "상황 대화",
+    enLabel: "Everyday Situation Role-play",
+    emoji: "🎬",
+    accent: "from-amber/25 to-coral/10",
+    blurb: "카페·호텔·공항 같은 상황을 코치가 연기해요. 실제 상황처럼 주고받고 피드백받아요.",
+    brief: `EVERYDAY SITUATION ROLE-PLAY.
+The scene is supplied with the turn. Play the person on the other side of the counter — barista, front-desk clerk, gate agent, server, pharmacist, a stranger in an elevator — at natural speed, in character, with the small talk and the small obstacles a real one would bring (asking for a size, a name, a card, a seat preference; mishearing once; offering an alternative). Stay in the scene until they finish the business at hand, then coach. React in character first, then in the feedback pull out the phrasing a native customer would use and the pronunciation that got in the way.`,
+    starter:
+      "The situation is on screen — I'll be the person behind the counter. Answer me the way you would in real life.",
   },
 ];
+
+/** Openers for 자유 주제 대화, so the coach always has the first line. */
+export const FREE_TALK_OPENERS: string[] = [
+  "Hey, it's Echo — I'll start so you don't have to. What's the best thing that happened to you this week?",
+  "Hi! Easy one first: what did you have for lunch today, and was it any good?",
+  "Hey there. Let's warm up — what did you do last weekend?",
+  "It's me. Tell me one thing you're looking forward to this month.",
+  "Hey! I've been wondering — what's a small thing that made you laugh recently?",
+  "Okay, I'll go first. I've been thinking about food all day. What's the best thing you've eaten lately?",
+];
+
+/** Used when the learner typed a topic before starting. */
+export const FREE_TALK_TOPIC_OPENER =
+  "Okay — you've got something you want to talk about. Give me the short version first, and I'll jump in.";
+
+export function freeTalkOpener(topic: string, index: number): string {
+  if (topic.trim()) return FREE_TALK_TOPIC_OPENER;
+  const count = FREE_TALK_OPENERS.length;
+  const safe = Number.isFinite(index) ? Math.trunc(index) : 0;
+  return FREE_TALK_OPENERS[((safe % count) + count) % count];
+}
 
 export function getScenario(id: ScenarioId): Scenario {
   return SCENARIOS.find((s) => s.id === id) ?? SCENARIOS[0];

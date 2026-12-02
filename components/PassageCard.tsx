@@ -124,7 +124,7 @@ export default function PassageCard({
           ) : (
             <PlayIcon className="h-3 w-3" />
           )}
-          {loading ? "불러오는 중" : playing ? "멈춤" : "듣기"}
+          {loading ? "불러오는 중" : playing ? "멈춤" : "들어보기"}
         </button>
 
         <button
