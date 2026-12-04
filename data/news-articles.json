@@ -1,57 +1,57 @@
 {
-  "updatedAt": "2026-12-03",
+  "updatedAt": "2026-12-05",
   "source": "CNBC",
   "note": "Mode 5 (경제 기사 읽기) reads from this file. Each article's `text` is a 5-sentence, 60–90 word adaptation of the linked CNBC piece, one sentence per line, so the learner reads five clean lines. A refresh run replaces `articles` and bumps `updatedAt`; ids must stay unique because echo.news.v1 stores the position.",
   "articles": [
     {
-      "id": "2026-12-02-dollar-yen-160",
-      "headline": "Dollar holds near 21-month high on Fed bets as yen breaches 160",
+      "id": "2026-12-04-november-jobs-report",
+      "headline": "Jobs report November 2026: Payrolls drop 6,000, unemployment 4%",
       "source": "CNBC",
-      "publishedAt": "2026-12-02",
-      "url": "https://www.cnbc.com/2026/12/02/dollar-yen-intervention-federal-reserve-forex.html",
-      "summaryKo": "달러가 연준의 매파 기조 기대에 21개월 만의 최고치 근처를 유지했고, 엔화는 달러당 160엔을 넘어섰어요.",
-      "text": "The dollar held near a 21-month high on Wednesday, lifted by bets on a hawkish Federal Reserve and by rising Treasury yields.\nThe Japanese yen slipped past 160 per dollar, a level that often puts Tokyo on alert for intervention.\nJapan's finance minister said the country was ready to act decisively if needed.\nThe euro fell to its lowest since April 2025 before trimming the loss.\nTraders now wait for Friday's jobs report, which could shape the Fed's next move.",
-      "tipKo": "'21-month high'는 'twenty-one month high'로, 160은 'a hundred and sixty'로 또박또박 읽으세요. hawkish는 첫 음절에 강세를 두고 /ˈhɔːkɪʃ/로."
+      "publishedAt": "2026-12-04",
+      "url": "https://www.cnbc.com/2026/12/04/jobs-report-november-2026-.html",
+      "summaryKo": "11월 미국 비농업 일자리가 8만 6천 명 증가 예상을 깨고 오히려 6천 명 줄었고, 실업률은 4%로 내려갔어요.",
+      "text": "The U.S. economy unexpectedly lost 6,000 jobs in November, missing economists' expectations for a gain of 86,000.\nThe unemployment rate still edged down to 4% because the overall labor force shrank during the month.\nAverage hourly earnings rose 0.2% from October and 3% from a year earlier.\nHealthcare and manufacturing added workers, while government, retail and transportation cut jobs.\nThe report complicates the Federal Reserve's rate decision next week, as inflation remains above target.",
+      "tipKo": "'6,000'은 'six thousand', '86,000'은 'eighty-six thousand'로 끊고, 'Federal Reserve'는 Fed로도 자주 줄여 말하니 강세(/ˈfedərəl rɪˈzɜːrv/)를 살려 읽으세요."
     },
     {
-      "id": "2026-12-02-treasury-yield-5",
-      "headline": "10-year Treasury yield holds above 5% as traders look ahead to jobs data",
+      "id": "2026-12-04-treasury-yields-slide",
+      "headline": "10-year Treasury yield slides after unexpected November decline in jobs",
       "source": "CNBC",
-      "publishedAt": "2026-12-02",
-      "url": "https://www.cnbc.com/2026/12/02/treasury-yields-bonds-fed.html",
-      "summaryKo": "10년물 미 국채 금리가 5% 위에 머물면서 주택담보대출과 카드 금리 부담이 이어지고 있어요.",
-      "text": "The 10-year Treasury yield held above 5% on Wednesday, keeping mortgages, car loans and credit card rates expensive.\nThe benchmark yield edged up to 5.064%, while the 2-year yield, which tracks the Fed, reached 4.858%.\nInvestors are waiting for November's jobs report on Friday, with economists expecting about 86,000 new jobs.\nPrivate payrolls grew by 76,000 last month, slightly more than forecast.\nThe Fed meets next week, and markets see a quarter-point rate hike as almost certain.",
-      "tipKo": "'5.064%'는 'five point oh six four percent'로 소수점을 또렷하게, Treasury는 /ˈtreʒəri/ 'trezh-uh-ree'로 읽으세요."
+      "publishedAt": "2026-12-04",
+      "url": "https://www.cnbc.com/2026/12/04/treasury-yields-bonds-fed.html",
+      "summaryKo": "11월 고용 깜짝 감소 소식에 미 국채 10년물 금리가 5.00%까지 내려왔지만, 시장은 여전히 다음 주 0.25%p 금리 인상을 유력하게 보고 있어요.",
+      "text": "Treasury yields fell on Friday after the November jobs report came in much weaker than expected.\nThe benchmark 10-year yield dropped more than 7 basis points to 5.00%, easing pressure slightly on loan rates.\nThe 2-year yield, which closely tracks short-term rate expectations, slid to around 4.78%.\nEven with soft hiring, traders still price in nearly a 90% chance of a quarter-point rate hike on December 9.\nEconomists say steady growth and sticky inflation leave the central bank little choice but to keep tightening.",
+      "tipKo": "'basis points'는 금융 기사에서 '베이시스 포인트(0.01%p)'로 자주 나오니 'seven basis points'를 한 덩어리로, '4.78%'는 'four point seven eight percent'로 읽으세요."
     },
     {
-      "id": "2026-12-01-black-friday-cyber-monday",
-      "headline": "Black Friday and Cyber Monday spending stays strong despite inflation",
+      "id": "2026-12-04-oecd-ai-selloff",
+      "headline": "AI stock market correction could spill over into global economy: OECD",
       "source": "CNBC",
-      "publishedAt": "2026-12-01",
-      "url": "https://www.cnbc.com/2026/12/01/black-friday-cyber-monday-spending.html",
-      "summaryKo": "물가 부담에도 블랙프라이데이 온라인 매출이 131억 달러로 사상 최대를 기록했고, 사이버먼데이는 처음으로 150억 달러를 넘었어요.",
-      "text": "Americans spent a record 13.1 billion dollars online on Black Friday, up 11.1% from a year earlier, according to Adobe.\nCyber Monday brought 15.6 billion dollars, the first single shopping day to pass that mark in the U.S.\nThe National Retail Federation said a record 219.7 million people shopped over the five-day weekend.\nShoppers also spent more on electronics, watches and beauty products.\nRetailers say the strong start points to a solid holiday season, even with inflation still high.",
-      "tipKo": "큰 금액은 '13.1 billion dollars'처럼 billion 단위로 끊고, '11.1%'는 'eleven point one percent'로 읽으세요."
+      "publishedAt": "2026-12-04",
+      "url": "https://www.cnbc.com/2026/12/04/oecd-growth-forecast-ai-sell-off.html",
+      "summaryKo": "OECD는 올해와 내년 세계 경제 성장률 전망을 소폭 올리면서도, AI 투자 거품 조정과 에너지 가격 상승이 성장에 찬물을 끼얹을 수 있다고 경고했어요.",
+      "text": "The OECD nudged up its global growth outlook to 3.2% this year and 3.3% for both 2027 and 2028.\nStill, the group warned that a sharp sell-off in artificial intelligence stocks could spill over into the broader economy.\nIf massive AI investments fail to deliver strong returns, mounting tech debt could amplify a market correction.\nHigh energy and food prices are also keeping inflation above the 2% target in major economies.\nTogether, those risks could shave up to 0.7 percentage points off global growth in 2027.",
+      "tipKo": "OECD는 알파벳 그대로 'O-E-C-D'로 읽고, '0.7 percentage points'는 'zero point seven percentage points'로 소수점과 복수형 -s를 놓치지 마세요."
     },
     {
-      "id": "2026-12-02-macys-guidance",
-      "headline": "Macy's stock drops 15% as guidance underwhelms Wall Street",
+      "id": "2026-12-04-nvidia-openai-tech-selloff",
+      "headline": "S&P 500 falls 1%, Nasdaq slides 2% as investors move out of Nvidia and other AI stocks",
       "source": "CNBC",
-      "publishedAt": "2026-12-02",
-      "url": "https://www.cnbc.com/2026/12/02/macys-m-q3-2026-earnings.html",
-      "summaryKo": "메이시스가 연말 분기 전망을 시장 기대보다 낮게 내놓으면서 주가가 15% 넘게 빠졌어요.",
-      "text": "Macy's stock fell about 15% on Wednesday after its holiday-quarter outlook came in below Wall Street's expectations.\nThe department store still posted its sixth straight quarter of sales growth, with comparable sales up 1%.\nBloomingdale's rose 5.8%, while the Macy's brand was flat as lower-income shoppers pulled back.\nThe company raised its full-year forecast for the third time this year.\nIts chief executive said shoppers are showing up consistently, but the holiday quarter will decide the year.",
-      "tipKo": "Macy's는 '메이시즈'로 s를 살려 읽고, 'comparable sales'는 '컴퍼러블 세일즈'처럼 한 덩어리로 붙여 읽으세요."
+      "publishedAt": "2026-12-04",
+      "url": "https://www.cnbc.com/2026/12/03/stock-market-today-live-updates.html",
+      "summaryKo": "오픈AI 매출 목표 미달 보도와 엔비디아 분기 보고서 지연 소식이 겹치면서 기술주 중심의 나스닥이 2% 넘게 밀렸어요.",
+      "text": "The S&P 500 and Nasdaq tumbled on Friday as investors pulled money out of Nvidia and major AI stocks.\nNvidia dropped 8% after reports said the chipmaker is expected to delay its quarterly SEC filing.\nOther semiconductor names, including Broadcom and AMD, also slid around 8% on the day.\nTech shares were already under pressure after a report that OpenAI is trailing its fourth-quarter revenue target.\nMeanwhile, traders rotated into defensive sectors like consumer staples to ride out the volatility.",
+      "tipKo": "SEC는 'S-E-C'로, AMD는 'A-M-D'로 알파벳마다 또렷이 읽고, 'volatility'(/ˌvɑːləˈtɪləti/)는 세 번째 음절에 강세를 두세요."
     },
     {
-      "id": "2026-12-02-dow-nasdaq-nvidia",
-      "headline": "Dow jumps 300 points, but Nasdaq falls as Nvidia struggles",
+      "id": "2026-12-04-ulta-beauty-earnings",
+      "headline": "Ulta Beauty jumps on guidance raise, beats on top and bottom lines",
       "source": "CNBC",
-      "publishedAt": "2026-12-02",
-      "url": "https://www.cnbc.com/2026/12/01/stock-market-today-live-updates.html",
-      "summaryKo": "다우지수는 360포인트 올랐지만 엔비디아 약세에 나스닥은 0.6% 떨어지며 기술주에서 다른 업종으로 자금이 옮겨 갔어요.",
-      "text": "The Dow rose about 360 points on Wednesday as money moved out of tech and into healthcare and financial stocks.\nMerck and Amgen each gained around 3%, while JPMorgan and Visa added about 1%.\nThe Nasdaq fell 0.6% as Nvidia dropped almost 3% after its chief executive testified to Congress.\nThe S&P 500 traded near the flat line for most of the day.\nStrategists say the rotation may last, but tech still sets the tone for the market into year-end.",
-      "tipKo": "Nasdaq은 /ˈnæzdæk/ '나즈닥', 'S&P 500'은 'S and P five hundred'로, Nvidia는 /ɪnˈvɪdiə/로 읽으세요."
+      "publishedAt": "2026-12-04",
+      "url": "https://www.cnbc.com/2026/12/04/stocks-moving-the-most-today-live-updates.html",
+      "summaryKo": "미국 뷰티 유통업체 울타 뷰티가 3분기 매출과 순이익 모두 시장 예상을 웃돌고 연간 전망치까지 올려 주가가 6% 넘게 뛰었어요.",
+      "text": "Ulta Beauty shares jumped more than 6% on Friday after the retailer beat Wall Street estimates for the third quarter.\nRevenue reached 3.08 billion dollars, and same-store sales climbed 5.8%, well above forecasts.\nEarnings came in at 5.90 dollars per share, beating the consensus call of 5.70 dollars.\nEncouraged by steady demand, management raised its full-year sales and profit outlook.\nThe strong results stood out on a rough day for the broader stock market.",
+      "tipKo": "'5.90 dollars'는 구어체로 'five ninety' 또는 'five dollars and ninety cents'로 읽고, 'same-store sales'는 한 단어로 이어 읽으세요."
     }
   ]
 }
