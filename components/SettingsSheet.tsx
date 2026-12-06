@@ -328,6 +328,9 @@ export default function SettingsSheet({
         <TrashIcon className="h-4 w-4" />
         대화 기록 지우기
       </button>
+      <p className="mt-1.5 text-[10px] leading-relaxed text-white/30">
+        이번 통화 기록만 지워요. 6번 피드백 모음집에 쌓인 코치는 그대로 남아요.
+      </p>
 
       <p className="mt-4 text-[10px] leading-relaxed text-white/25">
         키는 이 브라우저(localStorage)에만 저장되고 요청마다 HTTPS 헤더로 전송돼요. 서버·로그·저장소에는

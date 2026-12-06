@@ -10,6 +10,7 @@ import {
   type LevelMeter,
 } from "@/lib/audio";
 import { base64ToBlob, countWords, formatClock, formatDuration, uid } from "@/lib/format";
+import { loadFeedbackState, mergeTurns, saveFeedback, type FeedbackItem } from "@/lib/feedback";
 import { NEWS_ARTICLES, articleAt, articleText } from "@/lib/news";
 import { PASSAGES, passageAt, passageText } from "@/lib/passages";
 import { SENTENCE_DRILLS, sentenceAt } from "@/lib/sentences";
@@ -36,6 +37,7 @@ import ArticleCard from "./ArticleCard";
 import AudioVisualizer from "./AudioVisualizer";
 import CoachAvatar from "./CoachAvatar";
 import FeedbackCard from "./FeedbackCard";
+import FeedbackLibrary from "./FeedbackLibrary";
 import MicButton from "./MicButton";
 import PassageCard from "./PassageCard";
 import ReviewSheet from "./ReviewSheet";
@@ -44,8 +46,10 @@ import SentenceCard from "./SentenceCard";
 import SettingsSheet from "./SettingsSheet";
 import SituationCard from "./SituationCard";
 import {
+  ChevronRightIcon,
   GearIcon,
   HistoryIcon,
+  LibraryIcon,
   PhoneOffIcon,
   PlayIcon,
   SparkIcon,
@@ -125,6 +129,9 @@ export default function CoachApp() {
   const [hydrated, setHydrated] = useState(false);
   const [keyMissing, setKeyMissing] = useState(false);
   const [recheckBusyId, setRecheckBusyId] = useState<string | null>(null);
+  /** 6번 피드백 모음집 — 세션과 따로 쌓이는 코치 피드백 */
+  const [libraryItems, setLibraryItems] = useState<FeedbackItem[]>([]);
+  const [libraryOpen, setLibraryOpen] = useState(false);
   const [secureContext, setSecureContext] = useState(true);
   const [passageIndex, setPassageIndex] = useState(0);
   const [passageCollapsed, setPassageCollapsed] = useState(false);
@@ -153,6 +160,8 @@ export default function CoachApp() {
   const statusRef = useRef<CallStatus>("idle");
   const settingsRef = useRef<AppSettings>(DEFAULT_SETTINGS);
   const turnsRef = useRef<Turn[]>([]);
+  /** 모음집에 이미 넣은 가장 최근 턴 시각 */
+  const feedbackMarkRef = useRef(0);
   const healthRef = useRef<HealthResponse | null>(null);
 
   const recorderRef = useRef<MediaRecorder | null>(null);
@@ -240,6 +249,11 @@ export default function CoachApp() {
       /* corrupt session — start clean */
     }
 
+    // 6번 피드백 모음집은 세션 기록과 별도 키에 쌓여 있다. 세션을 새로 시작해도 남는다.
+    const savedLibrary = loadFeedbackState();
+    feedbackMarkRef.current = savedLibrary.lastAt;
+    setLibraryItems(savedLibrary.items);
+
     setHydrated(true);
 
     fetch("/api/health", { cache: "no-store" })
@@ -282,6 +296,21 @@ export default function CoachApp() {
       /* quota — ignore */
     }
   }, [turns, hydrated, callSeconds]);
+
+  /* ── 6번 피드백 모음집: 새 턴의 코치 피드백을 한 줄씩 쌓는다 ────────── */
+  useEffect(() => {
+    if (!hydrated || turns.length === 0) return;
+    setLibraryItems((prev) => {
+      const merged = mergeTurns(prev, turns, settingsRef.current.scenarioId, feedbackMarkRef.current);
+      if (merged.lastAt !== feedbackMarkRef.current) feedbackMarkRef.current = merged.lastAt;
+      return merged.items;
+    });
+  }, [turns, hydrated]);
+
+  useEffect(() => {
+    if (!hydrated) return;
+    saveFeedback(libraryItems, feedbackMarkRef.current);
+  }, [libraryItems, hydrated]);
 
   /* ── auto-scroll the transcript ───────────────────────────────────── */
   useEffect(() => {
@@ -567,6 +596,7 @@ export default function CoachApp() {
           durationSec,
           feedback: data.feedback,
           assessment: data.assessment ?? null,
+          modeId: mode,
           referenceText: readReference || undefined,
           referenceTitle:
             referenceKind === "passage"
@@ -773,6 +803,13 @@ export default function CoachApp() {
     [playUrl, requestTts, stopPlayback, trackUrl]
   );
 
+  const prevPassage = useCallback(() => {
+    stopPlayback();
+    setModelAudio(null);
+    setPassageCollapsed(false);
+    setPassageIndex((prev) => (prev - 1 + PASSAGES.length) % PASSAGES.length);
+  }, [stopPlayback]);
+
   const nextPassage = useCallback(() => {
     stopPlayback();
     setModelAudio(null);
@@ -785,6 +822,13 @@ export default function CoachApp() {
     stopPlayback();
     setModelAudio(null);
     setSentenceIndex((prev) => (prev + 1) % SENTENCE_DRILLS.length);
+  }, [stopPlayback]);
+
+  const prevArticle = useCallback(() => {
+    stopPlayback();
+    setModelAudio(null);
+    setArticleCollapsed(false);
+    setArticleIndex((prev) => (prev - 1 + NEWS_ARTICLES.length) % NEWS_ARTICLES.length);
   }, [stopPlayback]);
 
   const nextArticle = useCallback(() => {
@@ -916,6 +960,22 @@ export default function CoachApp() {
     setStatusSafe("idle");
   }, [cleanupCapture, setStatusSafe, stopPlayback]);
 
+  /* ── 6번 피드백 모음집: 복습 표시·개별 삭제·전체 비우기 ─────────────── */
+
+  const toggleLibraryDone = useCallback((id: string) => {
+    setLibraryItems((prev) => prev.map((it) => (it.id === id ? { ...it, done: !it.done } : it)));
+  }, []);
+
+  const deleteLibraryItem = useCallback((id: string) => {
+    setLibraryItems((prev) => prev.filter((it) => it.id !== id));
+  }, []);
+
+  const clearLibrary = useCallback(() => {
+    // 비운 모음집이 다음 턴에 세션 기록에서 되살아나지 않도록 워터마크를 지금으로 옮긴다.
+    feedbackMarkRef.current = Date.now();
+    setLibraryItems([]);
+  }, []);
+
   const selectScenario = useCallback(
     (id: ScenarioId, topic: string) => {
       stopPlayback();
@@ -973,6 +1033,19 @@ export default function CoachApp() {
           </div>
         </div>
         <div className="flex items-center gap-1.5">
+          <button
+            type="button"
+            onClick={() => setLibraryOpen(true)}
+            aria-label="피드백 모음집"
+            className="relative flex h-9 w-9 items-center justify-center rounded-full border border-white/10 bg-white/[0.04] text-white/55 active:scale-95"
+          >
+            <LibraryIcon className="h-4 w-4" />
+            {libraryItems.length > 0 ? (
+              <span className="absolute -right-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-aqua px-1 text-[8.5px] font-bold tabular-nums text-ink-950">
+                {libraryItems.length > 99 ? "99+" : libraryItems.length}
+              </span>
+            ) : null}
+          </button>
           <button
             type="button"
             onClick={() => setReviewOpen(true)}
@@ -1072,6 +1145,7 @@ export default function CoachApp() {
             total={PASSAGES.length}
             collapsed={passageCollapsed}
             onToggle={() => setPassageCollapsed((v) => !v)}
+            onPrev={prevPassage}
             onNext={nextPassage}
             onListen={() => void listenToModel("passage", passageText(passage))}
             loading={modelLoading}
@@ -1118,6 +1192,7 @@ export default function CoachApp() {
             total={NEWS_ARTICLES.length}
             collapsed={articleCollapsed}
             onToggle={() => setArticleCollapsed((v) => !v)}
+            onPrev={prevArticle}
             onNext={nextArticle}
             onListen={() => void listenToModel("article", articleText(article))}
             loading={modelLoading}
@@ -1145,7 +1220,8 @@ export default function CoachApp() {
                   </span>
                 </h1>
                 <p className="mt-1.5 max-w-[300px] text-[11.5px] leading-relaxed text-white/45">
-                  고를 것도, 혼자 말을 꺼낼 일도 없어요. 어떤 모드든 코치가 먼저 말을 걸어요.
+                  고를 것도, 혼자 말을 꺼낼 일도 없어요. 어떤 모드든 코치가 먼저 말을 걸고,
+                  받은 피드백은 6번 모음집에 차곡차곡 쌓여요.
                 </p>
               </div>
             )}
@@ -1188,6 +1264,34 @@ export default function CoachApp() {
                   </span>
                 </button>
               ))}
+
+              {/* 6번: 연습이 아니라, 지금까지 받은 피드백을 모아 보는 곳 */}
+              <button
+                type="button"
+                onClick={() => setLibraryOpen(true)}
+                className="col-span-2 flex items-center gap-2 rounded-xl border border-aqua/25 bg-gradient-to-r from-aqua/[0.1] via-sky/[0.05] to-violet/[0.08] px-2.5 py-2 text-left transition active:scale-[0.99]"
+              >
+                <span className="flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-aqua/80 text-[9px] font-bold tabular-nums text-ink-950">
+                  6
+                </span>
+                <span className="text-[13px]">🗂️</span>
+                <span className="min-w-0 flex-1">
+                  <span className="flex items-center gap-1.5">
+                    <span className="truncate text-[12px] font-semibold leading-tight text-white/85">
+                      피드백 모음집
+                    </span>
+                    {libraryItems.length > 0 ? (
+                      <span className="shrink-0 rounded-full bg-aqua/15 px-1.5 py-[1px] text-[9px] font-semibold tabular-nums text-aqua">
+                        {libraryItems.length}개
+                      </span>
+                    ) : null}
+                  </span>
+                  <span className="mt-1 block truncate text-[9.5px] leading-tight text-white/35">
+                    코치가 짚어 준 발음·표현·억양 다시 보기
+                  </span>
+                </span>
+                <ChevronRightIcon className="h-3.5 w-3.5 shrink-0 text-aqua/60" />
+              </button>
             </div>
 
             {settings.scenarioId === "free-talk" ? (
@@ -1464,6 +1568,16 @@ export default function CoachApp() {
         scenarioId={settings.scenarioId}
         topic={settings.customTopic}
         onSelect={selectScenario}
+      />
+
+      <FeedbackLibrary
+        open={libraryOpen}
+        onClose={() => setLibraryOpen(false)}
+        items={libraryItems}
+        onToggleDone={toggleLibraryDone}
+        onDelete={deleteLibraryItem}
+        onClearAll={clearLibrary}
+        onPlay={(text) => void playPhrase(text)}
       />
 
       <ReviewSheet

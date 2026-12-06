@@ -10,6 +10,7 @@ import {
 } from "@/lib/news";
 import {
   ChevronDownIcon,
+  ChevronLeftIcon,
   ChevronRightIcon,
   PauseIcon,
   PlayIcon,
@@ -22,6 +23,8 @@ interface Props {
   total: number;
   collapsed: boolean;
   onToggle: () => void;
+  /** 앞 기사로 돌아가기 */
+  onPrev: () => void;
   onNext: () => void;
   onListen: () => void;
   loading: boolean;
@@ -42,6 +45,7 @@ export default function ArticleCard({
   total,
   collapsed,
   onToggle,
+  onPrev,
   onNext,
   onListen,
   loading,
@@ -75,11 +79,14 @@ export default function ArticleCard({
             </span>
           </div>
           <p className="mt-1 flex items-center gap-1.5 text-[10px] text-white/40">
-            <span className="font-semibold uppercase tracking-[0.08em] text-aqua/70">
+            <span className="shrink-0 font-semibold uppercase tracking-[0.08em] text-aqua/70">
               {article.source}
             </span>
-            <span className="text-white/20">·</span>
-            <span>{articleDateKo(article)}</span>
+            <span className="shrink-0 text-white/20">·</span>
+            <span className="shrink-0">{articleDateKo(article)}</span>
+            <span className="ml-auto shrink-0 text-[9.5px] tabular-nums text-white/25">
+              {lines.length}줄 · {words}단어 · 약 {seconds}초
+            </span>
           </p>
         </div>
         <button
@@ -98,9 +105,9 @@ export default function ArticleCard({
       {!collapsed ? (
         <div
           ref={scrollRef}
-          className="no-scrollbar max-h-[44dvh] overflow-y-auto overscroll-contain px-4 pb-1"
+          className="no-scrollbar max-h-[44dvh] overflow-y-auto overflow-x-hidden overscroll-contain px-4 pb-1"
         >
-          <p className="rounded-xl bg-amber/[0.07] px-2.5 py-1 text-[10.5px] leading-snug text-amber/85">
+          <p className="whitespace-normal break-words rounded-xl bg-amber/[0.07] px-2.5 py-1 text-[10.5px] leading-snug text-amber/85">
             {article.summaryKo}
           </p>
 
@@ -115,7 +122,7 @@ export default function ArticleCard({
             ))}
           </div>
 
-          <p className="mt-2.5 border-t border-white/[0.06] pt-2 text-[10px] italic leading-relaxed text-amber/75">
+          <p className="mt-2.5 whitespace-normal break-words border-t border-white/[0.06] pt-2 text-[10px] italic leading-relaxed text-amber/75">
             읽을 때 신경 쓸 점: {article.tipKo}
           </p>
           <p className="mt-1 text-[9px] text-white/20">
@@ -129,7 +136,7 @@ export default function ArticleCard({
           type="button"
           onClick={onListen}
           disabled={disabled || loading}
-          className={`btn-mini gap-1.5 ${
+          className={`btn-mini shrink-0 gap-1.5 ${
             playing
               ? "border-violet/35 bg-violet/15 text-violet"
               : "border-aqua/25 bg-aqua/10 text-aqua"
@@ -145,14 +152,28 @@ export default function ArticleCard({
           {loading ? "불러오는 중" : playing ? "멈춤" : "들어보기"}
         </button>
 
-        <button type="button" onClick={onNext} disabled={disabled} className="btn-mini gap-1">
-          다음 기사
-          <ChevronRightIcon className="h-3.5 w-3.5" />
-        </button>
-
-        <span className="ml-auto shrink-0 text-[9.5px] tabular-nums text-white/25">
-          {lines.length}줄 · {words}단어 · 약 {seconds}초
-        </span>
+        <div className="ml-auto flex items-center gap-1.5">
+          <button
+            type="button"
+            onClick={onPrev}
+            disabled={disabled}
+            aria-label="이전 기사"
+            className="btn-mini gap-0.5 px-2.5"
+          >
+            <ChevronLeftIcon className="h-3.5 w-3.5" />
+            이전 기사
+          </button>
+          <button
+            type="button"
+            onClick={onNext}
+            disabled={disabled}
+            aria-label="다음 기사"
+            className="btn-mini gap-0.5 px-2.5"
+          >
+            다음 기사
+            <ChevronRightIcon className="h-3.5 w-3.5" />
+          </button>
+        </div>
       </div>
     </div>
   );

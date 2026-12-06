@@ -105,6 +105,8 @@ export interface Turn {
   feedback?: CoachFeedback;
   /** Azure pronunciation assessment (per user turn, optional) */
   assessment?: PronunciationAssessment | null;
+  /** which mode this turn was spoken in — used by the feedback collection */
+  modeId?: ScenarioId;
   /** the literature passage, model sentence or news article this turn was read from */
   referenceText?: string;
   referenceTitle?: string;
