@@ -1,57 +1,57 @@
 {
-  "updatedAt": "2026-12-07",
+  "updatedAt": "2026-12-10",
   "source": "CNBC",
   "note": "Mode 5 (경제 기사 읽기) reads from this file. Each article's `text` is a 5-sentence, 60–90 word adaptation of the linked CNBC piece, one sentence per line, so the learner reads five clean lines. A refresh run replaces `articles` and bumps `updatedAt`; ids must stay unique because echo.news.v1 stores the position.",
   "articles": [
     {
-      "id": "2026-12-06-week-ahead-fed-cpi",
-      "headline": "5 big things we're watching in the stock market in the week ahead",
+      "id": "2026-12-09-fed-rate-hike-2027",
+      "headline": "Fed approves rate hike, signals two more coming in 2027",
       "source": "CNBC",
-      "publishedAt": "2026-12-06",
-      "url": "https://www.cnbc.com/investingclub/2026/12/06/5-big-things-were-watching-in-the-stock-market-in-the-week-ahead.html",
-      "summaryKo": "이번 주 미국 증시는 수요일 연준의 0.25%p 금리 인상 여부와 목요일 11월 소비자물가지수(CPI) 발표에 모든 시선이 쏠려 있어요.",
-      "text": "Wall Street faces two major market catalysts this week: a Federal Reserve rate decision and a fresh inflation report.\nThe central bank is widely expected to raise interest rates by a quarter percentage point on Wednesday afternoon.\nEven after Friday's weak jobs data, inflation remains above the Fed's two percent target.\nInvestors will also watch Chair Kevin Warsh's press conference and the updated rate projections closely.\nThen on Thursday morning, November's consumer price index will test whether price pressures are finally cooling.",
-      "tipKo": "'quarter percentage point'는 '0.25%포인트'라는 뜻으로 금융 뉴스에서 아주 자주 쓰이니 한 호흡에 이어 읽고, 'Warsh'는 '워시(/wɔːrʃ/)'로 발음하세요."
+      "publishedAt": "2026-12-09",
+      "url": "https://www.cnbc.com/2026/12/09/fed-rate-decision-december-2026-live-updates.html",
+      "summaryKo": "연준이 수요일 기준금리를 0.25%p 올려 4.00~4.25%로 만들었고, 내년에 두 차례 더 인상할 뜻을 내비쳤어요.",
+      "text": "The Federal Reserve raised interest rates by a quarter point on Wednesday, its second increase this year.\nThe move was unanimous and took the benchmark rate to a range of 4 to 4.25 percent.\nIt came at the central bank's final meeting of 2026, as inflation remains well above the two percent target.\nOfficials also signaled at least two more increases in 2027.\nThey expect core inflation to ease to 2.7 percent next year and finally return to target by 2029.",
+      "tipKo": "'a quarter point'는 0.25%p라는 뜻이고, '4 to 4.25 percent'는 '포 투 포 포인트 투파이브'처럼 to를 약하게 이어 읽으세요."
     },
     {
-      "id": "2026-12-06-nasdaq-nyse-23-5-trading",
-      "headline": "U.S. stock exchanges begin 23/5 trading, moving ever closer to continuous equity market",
+      "id": "2026-12-09-samsung-modexus-ai-cooling",
+      "headline": "Samsung shares fall after $14.5 billion deal to buy Modexus",
       "source": "CNBC",
-      "publishedAt": "2026-12-06",
-      "url": "https://www.cnbc.com/2026/12/06/nasdaq-nyse-arca-23-5-trading.html",
-      "summaryKo": "나스닥과 NYSE Arca가 일요일 밤부터 주 5일 하루 23시간 거래를 시작해, 미국 주식 시장이 사실상 연중무휴 체제에 한 걸음 더 다가섰어요.",
-      "text": "Nasdaq and NYSE Arca launched twenty-three-five trading on Sunday, marking a major shift for U.S. equity markets.\nThe new schedule adds an overnight session from nine p.m. to four a.m. Eastern Time.\nTrading now pauses for just one hour each weekday evening for system maintenance.\nExchanges made the move as twenty-four-seven crypto markets raise demand for round-the-clock access.\nAnalysts warn that overnight liquidity may stay thin at first, leading to wider price swings.",
-      "tipKo": "'23/5'는 'twenty-three five', '24/7'은 'twenty-four seven'으로 읽고, 'liquidity'(/lɪˈkwɪdəti/)는 두 번째 음절 '-qui-'에 강세를 두세요."
+      "publishedAt": "2026-12-09",
+      "url": "https://www.cnbc.com/2026/12/09/samsung-modexus-data-center-ai-cooling-.html",
+      "summaryKo": "삼성전자가 AI 데이터센터 냉각 사업을 키우려고 미국 모덱서스 솔루션스를 145억 달러에 사들이기로 했는데, 삼성 주가는 2.5% 내렸어요.",
+      "text": "Samsung Electronics will buy the U.S. cooling systems maker Modexus Solutions for about 14.5 billion dollars.\nIt is Samsung's largest overseas acquisition ever, and it expands the company's push into cooling for AI data centers.\nSamsung already owns Germany's FlaktGroup, which gives it a base in Europe.\nThe deal still needs shareholder and regulatory approval and is expected to close in mid-2027.\nModexus shares jumped more than 20 percent, while Samsung shares fell about 2.5 percent.",
+      "tipKo": "'acquisition'은 '어콰이지션(/ˌækwɪˈzɪʃn/)'으로 강세를 '지'에 두고, 'FlaktGroup'은 '플렉트그룹'으로 읽어요."
     },
     {
-      "id": "2026-12-05-nvidia-10q-delay",
-      "headline": "Nvidia's 10-Q delay adds to investor anxiety over Huang testimony",
+      "id": "2026-12-09-bitcoin-quantum-50k",
+      "headline": "Bitcoin reclaims $50,000 as Google quantum report eases fears",
       "source": "CNBC",
-      "publishedAt": "2026-12-05",
-      "url": "https://www.cnbc.com/2026/12/05/nvidia-10-q-delay-investors.html",
-      "summaryKo": "엔비디아가 금요일 마감 시한까지 분기 보고서(Form 10-Q)를 제출하지 못하면서 의회 청문회 논란과 맞물려 투자자 불안이 커졌어요.",
-      "text": "Nvidia investors went into the weekend unsettled after the chipmaker missed Friday's deadline for its quarterly report.\nA Form 10-Q is a key earnings filing verified by independent accountants.\nThe delay followed tough bipartisan questioning of CEO Jensen Huang during recent congressional hearings.\nFalling prices for computing power are also raising questions about heavily indebted cloud providers.\nHuang warned earlier that capital for the massive AI buildout is becoming harder to find.",
-      "tipKo": "'10-Q'는 'ten Q', 'CEO'는 'C-E-O'로 또렷하게 읽고, 'indebted'(/ɪnˈdetɪd/)는 b가 묵음이라 '인데티드'처럼 발음해야 자연스러워요."
+      "publishedAt": "2026-12-09",
+      "url": "https://www.cnbc.com/2026/12/09/crypto-market-today.html",
+      "summaryKo": "구글 연구진이 양자컴퓨터로 비트코인 개인키를 21초 만에 풀 수 있다는 논문을 내자, 양자 위험 우려가 줄면서 비트코인이 5만 달러를 되찾았어요.",
+      "text": "Bitcoin rose above 50,000 dollars on Wednesday for the first time since December 4th.\nThe rally came after Google researchers published a report on quantum computing and bitcoin's security.\nThe paper estimates that 13 linked quantum computers could break a private key in about 21 seconds.\nThat sounds alarming, but the machines it describes do not exist yet.\nStill, the researchers say the study shows why crypto needs to move to quantum-resistant encryption soon.",
+      "tipKo": "'quantum'은 '콴텀(/ˈkwɑːntəm/)'이고, 'quantum-resistant'는 '양자 공격에 견디는'이라는 뜻이니 붙여서 읽어 보세요."
     },
     {
-      "id": "2026-12-05-cybersecurity-surge",
-      "headline": "Cybersecurity stocks surge, Nvidia sinks, and Salesforce fails to impress",
+      "id": "2026-12-08-lululemon-footwear-exit",
+      "headline": "Lululemon says it will exit footwear category as sales decline",
       "source": "CNBC",
-      "publishedAt": "2026-12-05",
-      "url": "https://www.cnbc.com/investingclub/2026/12/05/cybersecurity-stocks-surge-nvidia-sinks-and-salesforce-fails-to-impress.html",
-      "summaryKo": "지난주 미국 증시에서 팔로알토 네트웍스(+27%)와 크라우드스트라이크(+23%) 등 보안주가 급등한 반면, 세일즈포스는 가이던스 부진으로 9% 하락했어요.",
-      "text": "Cybersecurity stocks led the market last week even as major tech names stumbled.\nPalo Alto Networks surged more than twenty-seven percent, while CrowdStrike jumped twenty-three percent.\nIn contrast, Nvidia dropped nearly eight percent on Friday amid revenue concerns and its filing delay.\nSalesforce also slid nine percent for the week after issuing softer-than-expected quarterly guidance.\nOverall, the S&P 500 finished roughly flat as investors rotated out of crowded AI trades.",
-      "tipKo": "'Cybersecurity'는 'cyber-seCUR-ity'처럼 가운데 강세를 주고, 'S&P 500'은 'S and P five hundred'로 자연스럽게 이어 읽으세요."
+      "publishedAt": "2026-12-08",
+      "url": "https://www.cnbc.com/2026/12/08/lululemon-lulu-q3-2026-earnings.html",
+      "summaryKo": "룰루레몬이 부진한 3분기 실적과 함께 2027년 상반기에 신발 사업에서 손을 떼겠다고 했고, 주가는 올해 50% 넘게 빠졌어요.",
+      "text": "Lululemon said it will stop selling shoes and exit the footwear business in the first half of 2027.\nThe announcement came with third-quarter results that disappointed investors.\nNet revenue fell 9 percent to 2.34 billion dollars, and sales in the Americas dropped 16 percent.\nThe company also lowered its full-year revenue guidance and said the holiday season had started slowly.\nShares fell about 9 percent on Wednesday and are down more than 50 percent this year.",
+      "tipKo": "'footwear'는 '풋웨어'로 붙여 읽고, 'guidance'는 여기서 '실적 전망(가이던스)'이라는 뜻으로 쓰였어요."
     },
     {
-      "id": "2026-12-05-hormuz-qatar-lng",
-      "headline": "Hormuz disruption cost Qatar 'billions of dollars': Energy minister",
+      "id": "2026-12-09-oil-inventories-hormuz",
+      "headline": "Oil steady after larger-than-expected build in U.S. crude stockpiles",
       "source": "CNBC",
-      "publishedAt": "2026-12-05",
-      "url": "https://www.cnbc.com/2026/12/05/hormuz-disruption-cost-qatar-billions-of-dollars-energy-minister.html",
-      "summaryKo": "카타르 에너지부 장관은 호르무즈 해협 운송 차질로 수십억 달러의 손실을 입었고 LNG 증설 프로젝트 장비 반입도 지연되고 있다고 밝혔어요.",
-      "text": "Qatar's energy minister said shipping disruptions in the Strait of Hormuz have cost the country billions of dollars.\nSpeaking at the Doha Forum, he called this year an unprecedented challenge for the nation's gas industry.\nCrucial equipment for major expansion projects cannot currently pass through the vital energy chokepoint.\nEarlier missile strikes also damaged key processing units and forced QatarEnergy to halt some cargo deliveries.\nStill, the country aims to bring new liquefied natural gas capacity online in early 2027.",
-      "tipKo": "'Strait of Hormuz'는 '스트레이트 오브 호르무즈'로, 'chokepoint'는 '초크포인트(병목 지점)'로 한 단어처럼 붙여서 읽으세요."
+      "publishedAt": "2026-12-09",
+      "url": "https://www.cnbc.com/2026/12/09/oil-wti-brent-prices-hormuz.html",
+      "summaryKo": "미국 원유 재고가 예상보다 크게 늘어 유가는 제자리걸음을 했고, 브렌트유는 90달러, 서부텍사스유는 82달러 근처에 머물렀어요.",
+      "text": "Oil prices were little changed on Wednesday after U.S. data showed a bigger-than-expected rise in crude inventories.\nCrude stockpiles grew by 2.4 million barrels last week, more than analysts had forecast.\nDiesel and heating oil inventories also jumped, pushing prices lower early in the session.\nBrent crude traded near 90 dollars a barrel, while West Texas Intermediate held around 82.\nTraders are still watching shipping risks in the Strait of Hormuz, which are keeping a floor under prices.",
+      "tipKo": "'stockpiles'는 '재고'라는 뜻으로 '스탁파일즈'처럼 붙여 읽고, 'the Strait of Hormuz'는 '호르무즈 해협'이에요."
     }
   ]
 }
