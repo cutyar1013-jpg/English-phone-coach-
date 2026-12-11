@@ -1,57 +1,57 @@
 {
-  "updatedAt": "2026-12-10",
+  "updatedAt": "2026-12-12",
   "source": "CNBC",
   "note": "Mode 5 (경제 기사 읽기) reads from this file. Each article's `text` is a 5-sentence, 60–90 word adaptation of the linked CNBC piece, one sentence per line, so the learner reads five clean lines. A refresh run replaces `articles` and bumps `updatedAt`; ids must stay unique because echo.news.v1 stores the position.",
   "articles": [
     {
-      "id": "2026-12-09-fed-rate-hike-2027",
-      "headline": "Fed approves rate hike, signals two more coming in 2027",
+      "id": "2026-12-10-november-cpi-inflation",
+      "headline": "November consumer prices dip 0.1% on falling gas costs, annual rate at 3.7%",
       "source": "CNBC",
-      "publishedAt": "2026-12-09",
-      "url": "https://www.cnbc.com/2026/12/09/fed-rate-decision-december-2026-live-updates.html",
-      "summaryKo": "연준이 수요일 기준금리를 0.25%p 올려 4.00~4.25%로 만들었고, 내년에 두 차례 더 인상할 뜻을 내비쳤어요.",
-      "text": "The Federal Reserve raised interest rates by a quarter point on Wednesday, its second increase this year.\nThe move was unanimous and took the benchmark rate to a range of 4 to 4.25 percent.\nIt came at the central bank's final meeting of 2026, as inflation remains well above the two percent target.\nOfficials also signaled at least two more increases in 2027.\nThey expect core inflation to ease to 2.7 percent next year and finally return to target by 2029.",
-      "tipKo": "'a quarter point'는 0.25%p라는 뜻이고, '4 to 4.25 percent'는 '포 투 포 포인트 투파이브'처럼 to를 약하게 이어 읽으세요."
+      "publishedAt": "2026-12-10",
+      "url": "https://www.cnbc.com/2026/12/10/cpi-inflation-report-november-2026.html",
+      "summaryKo": "11월 미국 소비자물가가 휘발유 값 하락 덕분에 전달보다 0.1% 내렸지만, 식료품과 주거비가 올라 연간 상승률은 3.7%에 머물렀어요.",
+      "text": "U.S. consumer prices edged down 0.1 percent in November, helped by an 8.6 percent drop in gasoline costs.\nStill, the annual inflation rate held at 3.7 percent, matching Wall Street estimates.\nCore inflation, which excludes food and energy, rose 0.2 percent for the month and 2.9 percent from a year earlier.\nFood and shelter prices continued to climb, showing that underlying price pressures remain sticky.\nThe report arrived a day after the Federal Reserve raised rates and signaled more hikes next year.",
+      "tipKo": "'edged down'은 '소폭 하락했다'라는 뜻이고, 'sticky'는 물가 기사에서 '쉽게 떨어지지 않고 버티는'이라는 뜻으로 자주 써요."
     },
     {
-      "id": "2026-12-09-samsung-modexus-ai-cooling",
-      "headline": "Samsung shares fall after $14.5 billion deal to buy Modexus",
+      "id": "2026-12-11-stocks-rebound-ai-selloff",
+      "headline": "Nasdaq rallies 1.5% Friday as stocks recover from brutal AI sell-off",
       "source": "CNBC",
-      "publishedAt": "2026-12-09",
-      "url": "https://www.cnbc.com/2026/12/09/samsung-modexus-data-center-ai-cooling-.html",
-      "summaryKo": "삼성전자가 AI 데이터센터 냉각 사업을 키우려고 미국 모덱서스 솔루션스를 145억 달러에 사들이기로 했는데, 삼성 주가는 2.5% 내렸어요.",
-      "text": "Samsung Electronics will buy the U.S. cooling systems maker Modexus Solutions for about 14.5 billion dollars.\nIt is Samsung's largest overseas acquisition ever, and it expands the company's push into cooling for AI data centers.\nSamsung already owns Germany's FlaktGroup, which gives it a base in Europe.\nThe deal still needs shareholder and regulatory approval and is expected to close in mid-2027.\nModexus shares jumped more than 20 percent, while Samsung shares fell about 2.5 percent.",
-      "tipKo": "'acquisition'은 '어콰이지션(/ˌækwɪˈzɪʃn/)'으로 강세를 '지'에 두고, 'FlaktGroup'은 '플렉트그룹'으로 읽어요."
+      "publishedAt": "2026-12-11",
+      "url": "https://www.cnbc.com/2026/12/10/stock-market-today-live-updates.html",
+      "summaryKo": "목요일 AI 데이터센터 투자 불안으로 급락했던 뉴욕 증시가 금요일에는 나스닥 1.5% 상승으로 반등했지만, 주간 기준으로는 여전히 하락세예요.",
+      "text": "U.S. stocks rebounded on Friday as investors bought back shares after a steep sell-off the day before.\nThe Nasdaq Composite jumped 1.5 percent, while the S&P 500 added 0.9 percent.\nBig tech names led the bounce, with Meta rising 5 percent and chipmaker Micron surging 7 percent.\nThursday's drop followed news that an Nvidia-backed firm paused construction on an AI data center.\nEven with Friday's gains, the major indexes remain on track for sharp weekly losses.",
+      "tipKo": "'rebounded'는 '반등했다'이고, 'on track for'는 '~할 추세다, ~로 향하고 있다'라는 뜻이니 한 덩어리로 읽으세요."
     },
     {
-      "id": "2026-12-09-bitcoin-quantum-50k",
-      "headline": "Bitcoin reclaims $50,000 as Google quantum report eases fears",
+      "id": "2026-12-11-treasury-yields-slide",
+      "headline": "Treasury yields slide as investors seek shelter from stock volatility",
       "source": "CNBC",
-      "publishedAt": "2026-12-09",
-      "url": "https://www.cnbc.com/2026/12/09/crypto-market-today.html",
-      "summaryKo": "구글 연구진이 양자컴퓨터로 비트코인 개인키를 21초 만에 풀 수 있다는 논문을 내자, 양자 위험 우려가 줄면서 비트코인이 5만 달러를 되찾았어요.",
-      "text": "Bitcoin rose above 50,000 dollars on Wednesday for the first time since December 4th.\nThe rally came after Google researchers published a report on quantum computing and bitcoin's security.\nThe paper estimates that 13 linked quantum computers could break a private key in about 21 seconds.\nThat sounds alarming, but the machines it describes do not exist yet.\nStill, the researchers say the study shows why crypto needs to move to quantum-resistant encryption soon.",
-      "tipKo": "'quantum'은 '콴텀(/ˈkwɑːntəm/)'이고, 'quantum-resistant'는 '양자 공격에 견디는'이라는 뜻이니 붙여서 읽어 보세요."
+      "publishedAt": "2026-12-11",
+      "url": "https://www.cnbc.com/2026/12/11/treasury-yields-bonds-fed.html",
+      "summaryKo": "기술주 급락 여파로 투자자들이 안전자산인 미국 국채로 몰리면서 10년물 국채 금리가 4.87%대로 내려앉았어요.",
+      "text": "U.S. Treasury yields fell on Friday as nervous investors moved money into safer government bonds.\nThe benchmark 10-year yield dropped more than five basis points to about 4.87 percent.\nBond yields move in the opposite direction of prices, so higher demand pushes yields down.\nSafety buying picked up after an AI-driven stock sell-off spread from Wall Street to global markets.\nTraders are now watching next week's producer inflation data for clues on the Fed's next move.",
+      "tipKo": "'basis points'는 금리 변동을 나타낼 때 쓰는 단위로 1bp가 0.01%이고, 'yield'는 '일드'로 발음해요."
     },
     {
-      "id": "2026-12-08-lululemon-footwear-exit",
-      "headline": "Lululemon says it will exit footwear category as sales decline",
+      "id": "2026-12-10-ai-entry-level-jobs",
+      "headline": "Fewer entry-level jobs due to AI could cost U.S. economy $11 billion",
       "source": "CNBC",
-      "publishedAt": "2026-12-08",
-      "url": "https://www.cnbc.com/2026/12/08/lululemon-lulu-q3-2026-earnings.html",
-      "summaryKo": "룰루레몬이 부진한 3분기 실적과 함께 2027년 상반기에 신발 사업에서 손을 떼겠다고 했고, 주가는 올해 50% 넘게 빠졌어요.",
-      "text": "Lululemon said it will stop selling shoes and exit the footwear business in the first half of 2027.\nThe announcement came with third-quarter results that disappointed investors.\nNet revenue fell 9 percent to 2.34 billion dollars, and sales in the Americas dropped 16 percent.\nThe company also lowered its full-year revenue guidance and said the holiday season had started slowly.\nShares fell about 9 percent on Wednesday and are down more than 50 percent this year.",
-      "tipKo": "'footwear'는 '풋웨어'로 붙여 읽고, 'guidance'는 여기서 '실적 전망(가이던스)'이라는 뜻으로 쓰였어요."
+      "publishedAt": "2026-12-10",
+      "url": "https://www.cnbc.com/2026/12/10/ai-entry-level-jobs-us-economy.html",
+      "summaryKo": "AI 확산으로 대졸 신입 사무직 채용이 줄어들면서 미국 경제가 해마다 약 110억 달러 규모의 손실을 볼 수 있다는 분석이 나왔어요.",
+      "text": "Fewer white-collar jobs for young college graduates could cost the U.S. economy about 11 billion dollars a year.\nA new report says firms in AI-exposed fields hired 159,000 fewer workers aged 22 to 24 since late 2022.\nThat slowdown also hurts local service jobs, such as restaurants and hair salons, as young workers spend less.\nMore young adults are staying with their parents to save money on rent and food.\nEconomists warn that fewer entry-level roles today could mean fewer experienced specialists later.",
+      "tipKo": "'white-collar'는 사무직을 뜻하고, '159,000'은 'one hundred fifty-nine thousand'로 또박또박 끊어 읽어 보세요."
     },
     {
-      "id": "2026-12-09-oil-inventories-hormuz",
-      "headline": "Oil steady after larger-than-expected build in U.S. crude stockpiles",
+      "id": "2026-12-10-costco-panic-buying",
+      "headline": "Costco CEO says tech outages sparked panic buying, lifting quarterly results",
       "source": "CNBC",
-      "publishedAt": "2026-12-09",
-      "url": "https://www.cnbc.com/2026/12/09/oil-wti-brent-prices-hormuz.html",
-      "summaryKo": "미국 원유 재고가 예상보다 크게 늘어 유가는 제자리걸음을 했고, 브렌트유는 90달러, 서부텍사스유는 82달러 근처에 머물렀어요.",
-      "text": "Oil prices were little changed on Wednesday after U.S. data showed a bigger-than-expected rise in crude inventories.\nCrude stockpiles grew by 2.4 million barrels last week, more than analysts had forecast.\nDiesel and heating oil inventories also jumped, pushing prices lower early in the session.\nBrent crude traded near 90 dollars a barrel, while West Texas Intermediate held around 82.\nTraders are still watching shipping risks in the Strait of Hormuz, which are keeping a floor under prices.",
-      "tipKo": "'stockpiles'는 '재고'라는 뜻으로 '스탁파일즈'처럼 붙여 읽고, 'the Strait of Hormuz'는 '호르무즈 해협'이에요."
+      "publishedAt": "2026-12-10",
+      "url": "https://www.cnbc.com/2026/12/10/costco-ceo-says-panic-buying-amid-tech-outages-boosted-sales-including-of-1300-massage-chairs.html",
+      "summaryKo": "11월 초 잇따른 IT 장애로 소비자들이 생필품을 사재기하면서 코스트코의 11월 매출이 1년 전보다 12% 가까이 뛰었어요.",
+      "text": "Costco reported stronger quarterly results this week after major IT outages pushed shoppers to stock up.\nDisruptions in early November hit airlines and banks, prompting customers to buy extra household essentials.\nThat surge in store traffic helped lift Costco's November sales by nearly 12 percent from a year earlier.\nQuarterly operating income also climbed almost 19 percent, and membership renewal rates reached 90 percent.\nThe company even saw strong demand for big-ticket items like 1,300-dollar massage chairs.",
+      "tipKo": "'outage'는 서비스·전산 '장애(중단)'를 뜻하며 '아우티지(/ˈaʊtɪdʒ/)'로 읽고, 'big-ticket items'는 고가 상품을 말해요."
     }
   ]
 }
