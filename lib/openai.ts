@@ -6,7 +6,7 @@ import type {
   VocabNote,
 } from "./types";
 import { EMPTY_FEEDBACK } from "./types";
-import { REPAIR_INSTRUCTION } from "./prompts";
+import { REPAIR_INSTRUCTION, PASSAGE_EXTRACTION_SYSTEM } from "./prompts";
 
 export class UpstreamError extends Error {
   status: number;
@@ -311,6 +311,78 @@ function tryParse(raw: string): Record<string, unknown> | null {
   } catch {
     return null;
   }
+}
+
+export interface ExtractedPassage {
+  title: string;
+  text: string;
+  model: string;
+}
+
+/**
+ * 사진 지문 읽기: read the English reading passage out of a photo of class
+ * material. The image arrives as a data URL the client already resized, and the
+ * same BYOK key header as every other route is used.
+ */
+export async function extractPassageFromImage(opts: {
+  apiKey: string;
+  imageDataUrl: string;
+  model: string;
+}): Promise<ExtractedPassage> {
+  const res = await fetch(`${openaiBaseUrl()}/chat/completions`, {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${opts.apiKey}`,
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({
+      model: opts.model,
+      temperature: 0,
+      max_tokens: 1600,
+      response_format: { type: "json_object" },
+      messages: [
+        { role: "system", content: PASSAGE_EXTRACTION_SYSTEM },
+        {
+          role: "user",
+          content: [
+            {
+              type: "text",
+              text: "Extract the English reading passage from this photo of class material. Return only the JSON object.",
+            },
+            { type: "image_url", image_url: { url: opts.imageDataUrl, detail: "high" } },
+          ],
+        },
+      ],
+    }),
+  });
+
+  if (!res.ok) {
+    const detail = await readError(res);
+    throw new UpstreamError(detail, res.status);
+  }
+
+  const data = (await res.json()) as {
+    choices?: { message?: { content?: string | null } }[];
+  };
+  const raw = data.choices?.[0]?.message?.content ?? "";
+  const parsed = tryParse(raw);
+
+  return {
+    title: str(parsed?.title).replace(/\s+/g, " ").slice(0, 120),
+    text: tidyExtractedText(str(parsed?.text)).slice(0, 4000),
+    model: opts.model,
+  };
+}
+
+/** Keep the printed line breaks, but drop the blank noise a scanner leaves behind. */
+function tidyExtractedText(raw: string): string {
+  return raw
+    .replace(/\r\n?/g, "\n")
+    .split("\n")
+    .map((line) => line.replace(/[ \t]+/g, " ").trim())
+    .join("\n")
+    .replace(/\n{3,}/g, "\n\n")
+    .trim();
 }
 
 export async function synthesizeSpeech(opts: {

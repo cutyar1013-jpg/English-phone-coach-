@@ -329,7 +329,7 @@ export default function SettingsSheet({
         대화 기록 지우기
       </button>
       <p className="mt-1.5 text-[10px] leading-relaxed text-white/30">
-        이번 통화 기록만 지워요. 6번 피드백 모음집에 쌓인 코치는 그대로 남아요.
+        이번 통화 기록만 지워요. 피드백 모음집과 사진 지문에 쌓인 건 그대로 남아요.
       </p>
 
       <p className="mt-4 text-[10px] leading-relaxed text-white/25">

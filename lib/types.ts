@@ -1,5 +1,5 @@
 /**
- * The five practice modes, in the order they appear on screen.
+ * The six practice modes, in the order they appear on screen.
  * Ids are stable: `read_aloud` and `free-talk` are kept from earlier versions
  * so the scenarioId already saved in localStorage keeps pointing at the right mode.
  */
@@ -8,7 +8,8 @@ export type ScenarioId =
   | "free-talk"
   | "repeat_sentence"
   | "situation"
-  | "news-read";
+  | "news-read"
+  | "photo-read";
 
 export interface Scenario {
   id: ScenarioId;
@@ -47,9 +48,10 @@ export interface VocabNote {
 
 /**
  * "passage" = literature read aloud, "sentence" = one line repeated back,
- * "article" = the five-line CNBC piece in 경제 기사 읽기.
+ * "article" = the five-line CNBC piece in 경제 기사 읽기,
+ * "photo" = the passage pulled out of her own class material in 사진 지문 읽기.
  */
-export type ReferenceKind = "passage" | "sentence" | "article";
+export type ReferenceKind = "passage" | "sentence" | "article" | "photo";
 
 /** A word the reader got wrong against the printed passage or model line. */
 export interface Miscue {

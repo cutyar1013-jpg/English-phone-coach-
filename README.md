@@ -100,7 +100,7 @@ vercel --prod
 4. 코치가 말하는 중에 마이크를 누르면 **말을 끊고 바로 답하기**(interrupt)가 됩니다.
 5. 오른쪽 아래 **📵 End** 로 통화 종료, 다시 누르면 이어서 통화.
 
-### 모드 (다섯 가지 연습 + 6번 피드백 모음집)
+### 모드 (여섯 가지 연습 + 7번 피드백 모음집)
 
 | 모드 | 내용 |
 | --- | --- |
@@ -109,11 +109,12 @@ vercel --prod
 | 3. 🗣️ **한 문장 따라 읽기** | 실제로 쓰는 짧은 미국식 문장 하나(18개)를 듣고 그대로 따라 읽기 → 그 한 문장의 단어 정확도·발음·강세·연음만 집중 교정 |
 | 4. 🎬 **상황별 실전 대화** | 카페·호텔·공항·레스토랑·약국·교환/환불·스몰토크(7가지) 중 하나를 고르면 코치가 상대역(바리스타·프런트·게이트 직원…)을 맡아 실제처럼 주고받고 피드백 |
 | 5. 📰 **경제 기사 읽기** | CNBC 경제·시장 기사를 **다섯 줄**로 다듬어 띄우고, 원어민 음성(`들어보기`)으로 먼저 듣고 따라 읽기 → 원문 대조 + 숫자·기업명·경제 용어 발음/끊어 읽기 교정 |
-| 6. 🗂️ **피드백 모음집** | 연습하며 코치가 짚어 준 발음·표현·억양·어휘·낭독 오류를 한곳에 모아 보기. 종류별 필터, 복습 완료 체크, 개별 삭제, 원어민 음성으로 다시 듣기 |
+| 6. 📸 **사진 지문 읽기** | 수업 자료(교재·유인물·워크시트)를 **사진으로 찍어 올리면** 비전 모델이 영어 지문만 뽑아 카드로 띄웁니다. 필요 없는 줄은 ‘고치기’에서 지우고, `들어보기`로 먼저 듣고 따라 읽기 → 지문 대조 + 발음·억양 교정. 올렸던 지문은 기기에 남아 다시 연습 가능 |
+| 7. 🗂️ **피드백 모음집** | 연습하며 코치가 짚어 준 발음·표현·억양·어휘·낭독 오류를 한곳에 모아 보기. 종류별 필터, 복습 완료 체크, 개별 삭제, 원어민 음성으로 다시 듣기 |
 
-### 🗂️ 피드백 모음집 (6번)
+### 🗂️ 피드백 모음집 (7번)
 
-홈에서 **6번**을 누르면 지금까지 받은 코치 피드백만 모아 둔 화면이 열립니다.
+홈에서 **7번**을 누르면 지금까지 받은 코치 피드백만 모아 둔 화면이 열립니다.
 
 - **쌓이는 것**: 매 턴 코치가 돌려준 `pronunciation`(발음·강세) · `natural`(자연스러운 표현) · `intonation`(억양·호흡) · `vocabulary`(써먹을 표현) · `miscues`(낭독 오류)를 한 줄씩. 날짜·모드(예: `경제 기사 · 오후 4:53`)와 기사 제목 같은 출처도 함께 남습니다.
 - **저장 위치**: `localStorage`의 `echo.feedback.v1` — 세션 기록(`echo.session.v1`)과 분리돼 있어 **새 세션을 시작해도 모음집은 남습니다**. `echo.settings.v1`(OpenAI 키 포함)은 건드리지 않습니다.
@@ -146,6 +147,17 @@ vercel --prod
 - **한국어 요약·팁 줄**: 카드 안에서 정상적으로 줄바꿈되도록 `whitespace-normal break-words`를 주고 스크롤 영역은 `overflow-x-hidden`으로 잠가, 모바일 폭에서 오른쪽/왼쪽이 잘리지 않게 했습니다.
 - **교정**: 녹음이 끝나면 기사 카드가 자동으로 접히고, 기사 본문이 `referenceText`(kind=`article`)로 코치와 Azure에 전달됩니다. 숫자·퍼센트를 소리 내어 읽었는지, 기업·지수 이름과 `yield`·`hawkish`·`comparable sales` 같은 용어의 강세가 맞는지, 한 줄을 한 사고 단위로 끊었는지를 `miscues`·`pronunciation`·`intonation`으로 짚어 줍니다.
 - **갱신**: 기사는 `data/news-articles.json`만 바꾸면 앱에 반영됩니다(코드 수정 없음). `updatedAt`을 함께 올려 주세요. 새 기사로 바꾸는 작업은 2~3일 간격으로 돌리는 예약 작업으로 붙일 수 있습니다.
+
+### 📸 사진 지문 읽기
+
+수업에 쓸 자료(교재·유인물·워크시트·책 페이지)를 **사진으로 찍어 올리면** 영어 지문만 뽑아 카드로 띄웁니다. 수업 전에 미리 소리 내어 읽어 보고 발음을 점검하는 용도입니다.
+
+- **올리기**: 카드의 `사진 찍기 · 보관함에서 고르기` — `<input type="file" accept="image/*">`에 `capture`를 주지 않아 **카메라와 사진 보관함이 모두** 뜨고, 사진 보관함에서 고른 사진도 `createImageBitmap`이 EXIF 회전을 반영해 바로 세워 그립니다.
+- **업로드 전 압축**: 아이폰 원본은 3~6MB라 Vercel 함수 요청 한도(4.5MB)에 걸릴 수 있어, 브라우저에서 캔버스로 **긴 변 1600px · JPEG 품질 0.82**로 줄이고(그래도 크면 한 단계씩 더 줄임) 흰 배경을 깔아 투명 PNG도 검게 나오지 않게 했습니다. 사진이 기기 밖으로 나가는 것은 지문을 읽는 그 한 번뿐입니다.
+- **지문 추출**: `POST /api/ocr`가 OpenAI 비전 모델(`gpt-4o`, `OPENAI_VISION_MODEL`로 교체 가능)에 사진을 보내 **영어 본문만** 뽑습니다. 한국어 설명·문제 번호·보기·페이지 번호·머리글/바닥글·단어 뜻풀이는 빼고, 인쇄된 철자·구두점·문단 나눔은 그대로 둡니다(코치가 대조할 기준 텍스트이기 때문). 지문이 여러 개면 인쇄 순서대로 모두 담고, 400단어에서 문장 경계로 자릅니다. 키는 다른 라우트와 같이 `x-openai-key` 헤더(서버 `.env` 폴백)로만 전달됩니다.
+- **고치기**: 카드의 `고치기`로 편집 영역을 열어 이 페이지에서 읽지 않을 줄(문제·보기·다른 지문)을 지울 수 있습니다. 고친 내용이 그대로 `referenceText`(kind=`photo`)가 되어 코치·Azure 채점의 기준이 됩니다. `지우기`는 한 번 더 확인합니다.
+- **읽기 흐름**: `들어보기`(TTS) → 마이크로 낭독 → 녹음이 끝나면 카드가 접히고 피드백 카드가 펼쳐집니다(문학 낭독과 동일). 실패·무음이면 카드가 다시 펼쳐집니다. 사진이 없으면 마이크가 열리지 않고 "먼저 사진을 올려 주세요"로 막아 둡니다.
+- **다시 연습**: 뽑은 **글자만** `localStorage`의 `echo.photo.v1`에 최근 8개까지 남습니다(사진은 저장하지 않음). `◀ 이전 / 다음 ▶`으로 넘기거나, 사진이 없을 때 뜨는 `최근 올린 지문` 목록에서 골라 같은 수업 자료를 반복 연습할 수 있습니다. 피드백은 다른 모드와 같이 `echo.feedback.v1` 모음집에 `사진 지문`으로 쌓입니다.
 
 ### 피드백 카드 읽는 법
 
@@ -204,6 +216,7 @@ OpenAI만으로도 발음 코칭(IPA·강세·연음 설명)은 동작합니다.
 | `POST /api/coach` | `multipart/form-data`: `audio`(webm/mp4/wav), `payload`(시나리오·히스토리·모델·voice·speed, 지문 낭독이면 `referenceText`) | `{ transcript, reply, feedback{natural, pronunciation, intonation, vocabulary, miscues}, assessment?, audioBase64 }` — 전사→코칭→TTS를 **한 번에** 처리 |
 | `POST /api/pronunciation` | `audio`(16kHz WAV), `text`(기준 텍스트), `miscue=true`(선택) | Azure `PronunciationAssessment` (단어·음소 포함) — 재채점용 |
 | `POST /api/tts` | `{ text, voice, speed, model }` | `{ audioBase64 }` — "Play native model" / 미리듣기 |
+| `POST /api/ocr` | `{ image }` — `data:image/jpeg;base64,…` (클라이언트에서 긴 변 1600px·JPEG로 줄인 것) | `{ title, text }` — 사진에서 뽑은 영어 지문. 지문이 없으면 `no_english`, 너무 크면 `image_too_large` |
 | `GET /api/health` | – | 서버 키 존재 여부, 기본 모델 — 설정 화면의 "사용 중" 표시 |
 
 **키 전달 규칙**: 클라이언트 키는 `x-openai-key`, `x-azure-key`, `x-azure-region` 헤더로만 전달되며, 응답은 모두 `Cache-Control: no-store`입니다. 서버는 키를 저장·로깅하지 않습니다.
@@ -238,6 +251,7 @@ english-phone-coach/
 │   ├── globals.css           # 디자인 토큰 · 컴포넌트 클래스 · 애니메이션
 │   └── api/
 │       ├── coach/route.ts    # 전사 + 코칭 + TTS (+ Azure)
+│       ├── ocr/route.ts      # 사진 지문 읽기: 비전 모델로 영어 지문 추출
 │       ├── pronunciation/route.ts
 │       ├── tts/route.ts
 │       └── health/route.ts
@@ -246,6 +260,7 @@ english-phone-coach/
 │   ├── FeedbackCard.tsx      # 점수 타일·단어/음소·표현 교정
 │   ├── PassageCard.tsx       # 지문 낭독 모드: 지문 카드(Listen · Next passage)
 │   ├── ArticleCard.tsx       # 경제 기사 읽기: CNBC 기사 카드(들어보기 · 이전/다음 기사)
+│   ├── PhotoCard.tsx         # 사진 지문 읽기: 사진 올리기 · 뽑은 지문 편집 · 들어보기
 │   ├── FeedbackLibrary.tsx   # 6번 피드백 모음집: 필터·복습 체크·삭제·다시 듣기
 │   ├── SentenceCard.tsx · SituationCard.tsx
 │   ├── SettingsSheet.tsx     # BYOK · 모델 · 보이스 · 속도 · Azure
@@ -256,9 +271,11 @@ english-phone-coach/
 ├── lib/
 │   ├── types.ts · scenarios.ts · prompts.ts · settings.ts · format.ts · passages.ts
 │   ├── news.ts               # CNBC 기사 로딩 (data/news-articles.json)
+│   ├── photo.ts              # 사진 지문 읽기: 추출 지문 저장(echo.photo.v1) · 목록·단어수
+│   ├── image.ts              # 사진 업로드 전 캔버스 리사이즈·JPEG 압축(EXIF 회전 반영)
 │   ├── audio.ts              # MIME 자동 선택(iOS mp4 / webm) · 레벨 미터
 │   ├── wav.ts                # 16kHz mono WAV 인코딩/리샘플 (Azure용)
-│   ├── openai.ts             # 전사 · 코칭 · TTS · JSON 파싱 폴백
+│   ├── openai.ts             # 전사 · 코칭 · TTS · 사진 지문 추출 · JSON 파싱 폴백
 │   └── azure.ts              # 발음 평가 REST
 ├── data/
 │   └── news-articles.json    # 경제 기사 읽기용 CNBC 기사 5편 (여기만 고치면 갱신됨)

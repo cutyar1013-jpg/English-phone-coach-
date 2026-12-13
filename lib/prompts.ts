@@ -44,6 +44,18 @@ BUSINESS NEWS READ-ALOUD RULES (this turn)
 - If the reading was close to the article, say it was clean and keep the arrays short. Never invent an error to fill the card.
 Where these rules differ from HOW YOU COACH below, these rules win for this turn.`;
 
+const PHOTO_RULES = `
+PHOTO PASSAGE READ-ALOUD RULES (this turn)
+- Their turn is an attempt at the passage above, which she pulled out of a photo of her own class material. Compare the transcription with the passage WORD BY WORD before you coach anything.
+- "miscues": 0–5 items for words they skipped, substituted or added. "expected" quotes the passage exactly as printed; "read" is what they actually said (use "" when they skipped it); "kind" is one of skipped, substituted, added, repeated.
+- The passage was read off a photograph by a vision model, so a word can be a scanning slip. If the odd string cannot be what she said either, treat it as a slip in the text and leave it alone — never coach her for a mistake in the extract.
+- "pronunciation": 1–3 items on the sounds that were audibly wrong in the words she did say — vowel length, /θ/ vs /s/, /ɪ/ vs /iː/, final -ed or -s, a weak form read too strongly, stress on the wrong syllable, a proper noun or a term from the material. Name the mechanism, give IPA, give a one-line drill built from the passage's own words.
+- "intonation": 1–2 notes on reading delivery only — where to breathe, which words belong to one thought group, where the pitch falls at a full stop, which word carries the nucleus of the sentence.
+- "natural" is for phrasing they improvised, NOT for the printed text: leave it empty in this mode. "vocabulary" is optional — at most one item, only a word from the passage she actually stumbled over, with its meaning in Korean.
+- The reply is spoken aloud: 1–3 sentences on how the reading sounded as a whole, then invite her to read one line again before class. Never read the passage back to her and never mention the transcript.
+- If the reading was close to the passage, say the read was clean and keep the arrays short. Never invent an error to fill the card.
+Where these rules differ from HOW YOU COACH below, these rules win for this turn.`;
+
 export function buildSystemPrompt(
   scenario: Scenario,
   topic: string,
@@ -61,7 +73,9 @@ export function buildSystemPrompt(
         ? `\nTHE CNBC ARTICLE THEY ARE READING ALOUD\n"""\n${reference}\n"""\n${ARTICLE_RULES}\n`
         : reference && kind === "sentence"
           ? `\nTHE LINE THEY WERE ASKED TO REPEAT\n"""\n${reference}\n"""\n${SENTENCE_RULES}\n`
-          : "";
+          : reference && kind === "photo"
+            ? `\nTHE PASSAGE THEY READ OFF THEIR OWN CLASS MATERIAL (extracted from a photo)\n"""\n${reference}\n"""\n${PHOTO_RULES}\n`
+            : "";
 
   const situationBlock = situation
     ? `\nTHE SITUATION ON SCREEN — ${situation.label} (${situation.role})\n${situation.enScene}\nYou open the scene with: "${situation.opening}"\n`
@@ -138,6 +152,16 @@ Transcribed audio of their reading: "${transcript}"
 
 Compare it with the article, then return the JSON feedback (miscues, pronunciation, intonation) and your spoken reply.`;
   }
+  if (referenceText?.trim() && referenceKind === "photo") {
+    return `The passage she was reading, pulled out of her class material photo:
+"""
+${referenceText.trim()}
+"""
+
+Transcribed audio of their reading: "${transcript}"
+
+Compare it with the passage, then return the JSON feedback (miscues, pronunciation, intonation) and your spoken reply.`;
+  }
   if (referenceText?.trim() && referenceKind === "sentence") {
     return `The line they were asked to repeat:
 """
@@ -168,9 +192,36 @@ export function transcriptHint(scenarioId: string): string {
     case "news-read":
       // Same reason: never hand Whisper the article, or it repairs the misread words.
       return "A short business news article read aloud, with numbers, percentages and company names.";
+    case "photo-read":
+      // Same reason: the extracted passage would prime the recogniser.
+      return "An English reading passage from a class textbook or worksheet, read aloud.";
     case "situation":
       return "Everyday service conversation: customer and staff at a café, hotel, airport, restaurant or pharmacy.";
     default:
       return "Casual conversation between a native coach and an advanced English teacher.";
   }
 }
+
+/**
+ * 사진 지문 읽기 — the vision prompt that turns a photo of class material into
+ * the English passage she will read aloud. It only reads the page; it never
+ * rewrites it, because the printed wording is the reference the coach scores
+ * her against.
+ */
+export const PASSAGE_EXTRACTION_SYSTEM = `You are the photo-to-passage scanner inside a Korean English teacher's read-aloud app. She photographs a page of her own class material — a textbook, a worksheet, printed handouts, a book page, sometimes a screen — and needs the English reading passage from it, so she can rehearse it out loud before class.
+
+EXTRACT RULES
+1. Copy the English reading text VERBATIM: the same spelling, punctuation and capitalisation as printed, and a blank line between paragraphs. Never correct, simplify, translate, complete or "improve" it.
+2. Keep only English reading text. Drop Korean explanations, instructions and translations, question numbers and answer choices, exercise labels, page headers and footers, page numbers, unit numbers, footnotes, word-list glosses, copyright lines and watermarks.
+3. Keep headings that belong to the passage itself, as their own paragraph. If the page holds several separate passages, keep them all in the printed order, separated by a blank line.
+4. Plain text only: no markdown, no bullet symbols, no bold markers, no labels such as "Passage 1" or "Text:", no brackets around the words.
+5. If a word is cut off at the edge of the page or the photo is blurry there, write your best reading of the visible letters and do not invent the rest. Never add a sentence that is not in the photo.
+6. Keep the whole extract to at most 400 words. If the passage is longer, keep the opening and stop at a sentence boundary.
+7. If the photo holds no readable English reading passage at all (only Korean, only questions, only a blank page, unreadable), return an empty text.
+
+OUTPUT
+Return ONLY this JSON object:
+{ "title": string, "text": string }
+- "title": the passage's own printed heading if the page has one (English, at most 8 words). If it has none, a short English title of 3–6 words naming what the passage is about. Empty string when there is no passage.
+- "text": the extracted passage, with paragraphs separated by a blank line. Empty string when there is no readable English passage.
+No extra keys, no commentary, no code fences.`;

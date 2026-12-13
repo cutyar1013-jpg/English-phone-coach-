@@ -1,7 +1,7 @@
 import type { Scenario, ScenarioId } from "./types";
 
 /**
- * The five practice modes, in the order they are shown. Keeping the list this
+ * The five original modes, in the order they are shown. Keeping the list this
  * short is the point: every mode has an obvious first move, so the learner never
  * sits in front of a mic wondering what to say.
  *
@@ -80,6 +80,21 @@ The scene is supplied with the turn. Play the person on the other side of the co
 A five-sentence business news item from CNBC is on screen and supplied with the turn. They read it aloud. Treat the printed article as the script they were reading: compare their speech with it sentence by sentence, and coach the things a news reader has to get right — numbers and percentages read in full, company and index names, financial terms (yields, hawkish, comparable sales, payrolls) stressed correctly, and one clean thought group per line with the pitch falling at the full stop. Do not turn it into a discussion of the news itself: one short reaction is fine, then get back to the reading.`,
     starter:
       "The CNBC story is on screen — five lines. Tap Listen for a model reading, then read it aloud and I'll check the numbers, the business terms and where the rhythm slipped.",
+  },
+  {
+    id: "photo-read",
+    label: "사진 지문 읽기",
+    short: "사진 지문",
+    enLabel: "Photo Passage Read Aloud",
+    emoji: "📸",
+    accent: "from-sky/25 to-amber/10",
+    blurb:
+      "수업에 쓸 자료를 사진으로 올리면 영어 지문만 뽑아 드려요. 미리 소리 내어 읽어 보고 발음·끊어 읽기를 교정받아요.",
+    hint: "사진 속 지문 미리 읽기",
+    brief: `PHOTO PASSAGE READ-ALOUD COACHING.
+They photographed a page of their own teaching material — a textbook, a worksheet, a printed handout — and the English reading passage was pulled out of that photo for them here. The extracted text is supplied with the turn: treat it as the script they were reading, compare their speech with it word by word, and coach what a teacher rehearsing a text before class needs — the words they skipped, substituted or misread, which sounds were wrong, where the thought groups and the stress that carries the meaning should fall, and which line would trip her students up if she read it this way. The text came from a photograph, so if one line looks like a scanning slip rather than a real word, coach the plausible reading and do not build a whole point on the odd string. Do not discuss the photo or the app: coach the reading itself.`,
+    starter:
+      "Your page is on screen — I pulled the English out of the photo. Tap Listen for a model if you want one, then read it aloud and I'll tell you exactly what drifted.",
   },
 ];
 

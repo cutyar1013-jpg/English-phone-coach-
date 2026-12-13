@@ -157,6 +157,34 @@ export function TrashIcon(props: IconProps) {
   );
 }
 
+export function CameraIcon(props: IconProps) {
+  return (
+    <svg {...base} {...props}>
+      <path d="M3.5 8.8A2.3 2.3 0 0 1 5.8 6.5h1.6l1.2-1.8c.2-.4.7-.6 1.1-.6h4.6c.4 0 .9.2 1.1.6l1.2 1.8h1.6a2.3 2.3 0 0 1 2.3 2.3v8.4a2.3 2.3 0 0 1-2.3 2.3H5.8a2.3 2.3 0 0 1-2.3-2.3z" />
+      <circle cx="12" cy="13" r="3.6" />
+    </svg>
+  );
+}
+
+export function PencilIcon(props: IconProps) {
+  return (
+    <svg {...base} {...props}>
+      <path d="M15.6 4.6a2 2 0 0 1 2.8 2.8L8.6 17.2l-4 1.2 1.2-4z" />
+      <path d="m14.2 6 3.8 3.8" />
+    </svg>
+  );
+}
+
+export function ImageIcon(props: IconProps) {
+  return (
+    <svg {...base} {...props}>
+      <rect x="3.5" y="4.5" width="17" height="15" rx="2.6" />
+      <circle cx="8.6" cy="9.6" r="1.6" />
+      <path d="m4.4 17.4 4.6-4.2a1.6 1.6 0 0 1 2.1 0l3 2.7 1.9-1.6a1.6 1.6 0 0 1 2.1.1l1.5 1.5" />
+    </svg>
+  );
+}
+
 export function TargetIcon(props: IconProps) {
   return (
     <svg {...base} {...props}>

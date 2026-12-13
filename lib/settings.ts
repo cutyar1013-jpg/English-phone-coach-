@@ -25,6 +25,7 @@ const SCENARIO_IDS: ScenarioId[] = [
   "repeat_sentence",
   "situation",
   "news-read",
+  "photo-read",
 ];
 
 function normalizeScenarioId(value: unknown): ScenarioId {

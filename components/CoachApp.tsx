@@ -13,6 +13,16 @@ import { base64ToBlob, countWords, formatClock, formatDuration, uid } from "@/li
 import { loadFeedbackState, mergeTurns, saveFeedback, type FeedbackItem } from "@/lib/feedback";
 import { NEWS_ARTICLES, articleAt, articleText } from "@/lib/news";
 import { PASSAGES, passageAt, passageText } from "@/lib/passages";
+import {
+  MAX_PHOTOS,
+  loadPhotoPassages,
+  photoText,
+  photoTitle,
+  savePhotoPassages,
+  titleFromText,
+  type PhotoPassage,
+} from "@/lib/photo";
+import { prepareImageFile } from "@/lib/image";
 import { SENTENCE_DRILLS, sentenceAt } from "@/lib/sentences";
 import { SITUATIONS, situationAt } from "@/lib/situations";
 import { freeTalkOpener, getScenario, SCENARIOS } from "@/lib/scenarios";
@@ -40,6 +50,7 @@ import FeedbackCard from "./FeedbackCard";
 import FeedbackLibrary from "./FeedbackLibrary";
 import MicButton from "./MicButton";
 import PassageCard from "./PassageCard";
+import PhotoCard from "./PhotoCard";
 import ReviewSheet from "./ReviewSheet";
 import ScenarioSheet from "./ScenarioSheet";
 import SentenceCard from "./SentenceCard";
@@ -106,13 +117,21 @@ const NEWS_STATUS: Record<CallStatus, string> = {
   speaking: "코치가 말하는 중 · 마이크를 누르면 끼어들 수 있어요",
 };
 
+const PHOTO_STATUS: Record<CallStatus, string> = {
+  idle: "사진을 올리고 마이크를 누르면 지문 읽기가 시작돼요",
+  ready: "지문을 읽으세요 · 다 읽으면 다시 누르세요",
+  recording: "읽는 중 · 다 읽으면 눌러서 전송",
+  processing: "지문과 단어 하나하나 대조하는 중",
+  speaking: "코치가 말하는 중 · 마이크를 누르면 끼어들 수 있어요",
+};
+
 const PASSAGE_KEY = "echo.passage.v1";
 const SENTENCE_KEY = "echo.sentence.v1";
 const SITUATION_KEY = "echo.situation.v1";
 const NEWS_KEY = "echo.news.v1";
 
 /** Which card is playing a model reading right now. */
-type ModelKey = "passage" | "sentence" | "situation" | "article";
+type ModelKey = "passage" | "sentence" | "situation" | "article" | "photo";
 
 export default function CoachApp() {
   const [settings, setSettings] = useState<AppSettings>(DEFAULT_SETTINGS);
@@ -129,7 +148,7 @@ export default function CoachApp() {
   const [hydrated, setHydrated] = useState(false);
   const [keyMissing, setKeyMissing] = useState(false);
   const [recheckBusyId, setRecheckBusyId] = useState<string | null>(null);
-  /** 6번 피드백 모음집 — 세션과 따로 쌓이는 코치 피드백 */
+  /** 7번 피드백 모음집 — 세션과 따로 쌓이는 코치 피드백 */
   const [libraryItems, setLibraryItems] = useState<FeedbackItem[]>([]);
   const [libraryOpen, setLibraryOpen] = useState(false);
   const [secureContext, setSecureContext] = useState(true);
@@ -140,6 +159,12 @@ export default function CoachApp() {
   const [situationIndex, setSituationIndex] = useState(0);
   const [articleIndex, setArticleIndex] = useState(0);
   const [articleCollapsed, setArticleCollapsed] = useState(false);
+  /** 사진 지문 읽기 — pages she photographed, newest first */
+  const [photoList, setPhotoList] = useState<PhotoPassage[]>([]);
+  const [photoIndex, setPhotoIndex] = useState(0);
+  const [photoCollapsed, setPhotoCollapsed] = useState(false);
+  /** true from picking the photo until the passage comes back */
+  const [photoBusy, setPhotoBusy] = useState(false);
   const [openerIndex, setOpenerIndex] = useState(0);
   /** the model reading currently loaded: which card it belongs to, and its url */
   const [modelAudio, setModelAudio] = useState<{ key: ModelKey; url: string } | null>(null);
@@ -151,10 +176,15 @@ export default function CoachApp() {
   const repeatMode = settings.scenarioId === "repeat_sentence";
   const situationMode = settings.scenarioId === "situation";
   const newsMode = settings.scenarioId === "news-read";
+  const photoMode = settings.scenarioId === "photo-read";
   const passage = passageAt(passageIndex);
   const drill = sentenceAt(sentenceIndex);
   const situation = situationAt(situationIndex);
   const article = articleAt(articleIndex);
+  /** the saved page on screen, with the cursor kept inside the list */
+  const photoCursor =
+    photoList.length > 0 ? ((photoIndex % photoList.length) + photoList.length) % photoList.length : 0;
+  const photo = photoList.length > 0 ? photoList[photoCursor] : null;
   const opener = freeTalkOpener(settings.customTopic, openerIndex);
 
   const statusRef = useRef<CallStatus>("idle");
@@ -249,10 +279,15 @@ export default function CoachApp() {
       /* corrupt session — start clean */
     }
 
-    // 6번 피드백 모음집은 세션 기록과 별도 키에 쌓여 있다. 세션을 새로 시작해도 남는다.
+    // 7번 피드백 모음집은 세션 기록과 별도 키에 쌓여 있다. 세션을 새로 시작해도 남는다.
     const savedLibrary = loadFeedbackState();
     feedbackMarkRef.current = savedLibrary.lastAt;
     setLibraryItems(savedLibrary.items);
+
+    // 사진 지문 읽기 — 올렸던 페이지들은 따로 남는다. 사진이 아니라 뽑은 글자만 저장돼 있다.
+    const savedPhotos = loadPhotoPassages();
+    setPhotoList(savedPhotos);
+    setPhotoIndex(0);
 
     setHydrated(true);
 
@@ -297,7 +332,7 @@ export default function CoachApp() {
     }
   }, [turns, hydrated, callSeconds]);
 
-  /* ── 6번 피드백 모음집: 새 턴의 코치 피드백을 한 줄씩 쌓는다 ────────── */
+  /* ── 7번 피드백 모음집: 새 턴의 코치 피드백을 한 줄씩 쌓는다 ────────── */
   useEffect(() => {
     if (!hydrated || turns.length === 0) return;
     setLibraryItems((prev) => {
@@ -312,13 +347,19 @@ export default function CoachApp() {
     saveFeedback(libraryItems, feedbackMarkRef.current);
   }, [libraryItems, hydrated]);
 
+  /* ── 사진 지문: 뽑은 글자를 기기에 남긴다 (사진 자체는 저장하지 않는다) ── */
+  useEffect(() => {
+    if (!hydrated) return;
+    savePhotoPassages(photoList);
+  }, [photoList, hydrated]);
+
   /* ── auto-scroll the transcript ───────────────────────────────────── */
   useEffect(() => {
     const el = scrollRef.current;
     if (!el) return;
     // Reading and repeating are about the feedback card, so bring that to the
     // top instead of the bottom of a long card.
-    const focusFeedback = readAloud || repeatMode || newsMode;
+    const focusFeedback = readAloud || repeatMode || newsMode || photoMode;
     const id = window.setTimeout(() => {
       const anchor = focusFeedback ? feedbackAnchorRef.current : null;
       if (anchor) {
@@ -328,7 +369,7 @@ export default function CoachApp() {
       }
     }, focusFeedback ? 200 : 80);
     return () => window.clearTimeout(id);
-  }, [turns.length, status, readAloud, repeatMode, newsMode, openFeedbackId]);
+  }, [turns.length, status, readAloud, repeatMode, newsMode, photoMode, openFeedbackId]);
 
   /* ── toast auto-hide ──────────────────────────────────────────────── */
   useEffect(() => {
@@ -485,6 +526,7 @@ export default function CoachApp() {
       const reopenMaterial = () => {
         if (mode === "read_aloud") setPassageCollapsed(false);
         if (mode === "news-read") setArticleCollapsed(false);
+        if (mode === "photo-read") setPhotoCollapsed(false);
       };
 
       if (durationSec < 0.45 || rawBlob.size < 1200) {
@@ -496,9 +538,10 @@ export default function CoachApp() {
       }
 
       const s = settingsRef.current;
-      // Read Aloud / 경제 기사: the reading is over, so give the screen to the feedback.
+      // Read Aloud / 경제 기사 / 사진 지문: the reading is over, so give the screen to the feedback.
       if (mode === "read_aloud") setPassageCollapsed(true);
       if (mode === "news-read") setArticleCollapsed(true);
+      if (mode === "photo-read") setPhotoCollapsed(true);
       const azureConfigured =
         s.azureEnabled && (!!s.azureKey.trim() || !!healthRef.current?.azureServerKey);
       // The printed text this turn was read from — a literature excerpt, one
@@ -511,7 +554,9 @@ export default function CoachApp() {
             ? "sentence"
             : mode === "news-read"
               ? "article"
-              : null;
+              : mode === "photo-read"
+                ? "photo"
+                : null;
       const readReference =
         referenceKind === "passage"
           ? passageText(passage)
@@ -519,7 +564,9 @@ export default function CoachApp() {
             ? drill.text
             : referenceKind === "article"
               ? articleText(article)
-              : "";
+              : referenceKind === "photo"
+                ? photoText(photo)
+                : "";
 
       let upload: Blob = rawBlob;
       let filename = `speech.${extensionForMime(baseMime(rawBlob.type))}`;
@@ -605,7 +652,9 @@ export default function CoachApp() {
                 ? "한 문장 따라 읽기"
                 : referenceKind === "article"
                   ? article.headline
-                  : undefined,
+                  : referenceKind === "photo"
+                    ? photoTitle(photo)
+                    : undefined,
           referenceKind: referenceKind ?? undefined,
         };
         const coachTurn: Turn = {
@@ -642,7 +691,7 @@ export default function CoachApp() {
         setError("네트워크가 불안정해요. 연결을 확인하고 다시 시도해 주세요.");
       }
     },
-    [article, drill, passage, playUrl, setStatusSafe, situation, trackUrl]
+    [article, drill, passage, photo, playUrl, setStatusSafe, situation, trackUrl]
   );
 
   const startRecording = useCallback(async () => {
@@ -656,12 +705,18 @@ export default function CoachApp() {
       return;
     }
 
+    if (settingsRef.current.scenarioId === "photo-read" && !photo) {
+      setToast("먼저 사진을 올려 주세요. 사진 속 영어 지문을 함께 읽어요.");
+      return;
+    }
+
     if (statusRef.current === "idle") await startCall(false);
     stopPlayback();
     setModelAudio(null);
     // Reading needs the text on screen, even if it was collapsed after the last turn.
     if (settingsRef.current.scenarioId === "read_aloud") setPassageCollapsed(false);
     if (settingsRef.current.scenarioId === "news-read") setArticleCollapsed(false);
+    if (settingsRef.current.scenarioId === "photo-read") setPhotoCollapsed(false);
 
     try {
       const stream = await navigator.mediaDevices.getUserMedia({
@@ -746,7 +801,7 @@ export default function CoachApp() {
         setError("마이크를 켜지 못했어요. " + (err instanceof Error ? err.message : ""));
       }
     }
-  }, [cleanupCapture, handleClip, setStatusSafe, startCall, stopPlayback]);
+  }, [cleanupCapture, handleClip, photo, setStatusSafe, startCall, stopPlayback]);
 
   const stopRecording = useCallback(() => {
     const recorder = recorderRef.current;
@@ -891,6 +946,123 @@ export default function CoachApp() {
     [modelAudio, playUrl, requestTts, stopPlayback, trackUrl]
   );
 
+  /* ── 사진 지문 읽기: 사진 → 영어 지문 ──────────────────────────────────── */
+
+  const pickPhotoFile = useCallback(
+    async (file: File) => {
+      const s = settingsRef.current;
+      setError(null);
+      if (!s.openaiKey.trim() && !healthRef.current?.openaiServerKey) {
+        setKeyMissing(true);
+        setSettingsOpen(true);
+        setError("사진에서 지문을 뽑으려면 OpenAI API 키가 필요해요. 설정에서 넣어 주세요.");
+        return;
+      }
+
+      stopPlayback();
+      setModelAudio(null);
+      setPhotoBusy(true);
+      try {
+        // The phone makes the photo small enough to upload: 1600px long side, JPEG.
+        const prepared = await prepareImageFile(file);
+        const res = await fetch("/api/ocr", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            ...buildApiHeaders(s, { azure: false }),
+          },
+          body: JSON.stringify({ image: prepared.dataUrl }),
+        });
+        const data = (await res.json()) as {
+          ok?: boolean;
+          title?: string;
+          text?: string;
+          error?: string;
+          message?: string;
+        };
+
+        if (!res.ok || !data.ok || !data.text?.trim()) {
+          if (data.error === "missing_openai_key" || data.error === "invalid_openai_key") {
+            setKeyMissing(true);
+            setSettingsOpen(true);
+          }
+          setError(data.message || "사진에서 지문을 뽑지 못했어요. 다시 찍어서 올려 주세요.");
+          return;
+        }
+
+        const text = data.text.trim();
+        const page: PhotoPassage = {
+          id: uid(),
+          title: (data.title ?? "").trim() || titleFromText(text),
+          text,
+          createdAt: Date.now(),
+        };
+        setPhotoList((prev) => [page, ...prev].slice(0, MAX_PHOTOS));
+        setPhotoIndex(0);
+        setPhotoCollapsed(false);
+        setToast("지문을 뽑았어요. 읽지 않을 줄은 ‘고치기’에서 지울 수 있어요.");
+      } catch (err) {
+        setError(
+          err instanceof Error ? err.message : "사진을 올리지 못했어요. 다시 시도해 주세요."
+        );
+      } finally {
+        setPhotoBusy(false);
+      }
+    },
+    [stopPlayback]
+  );
+
+  const changePhotoText = useCallback(
+    (text: string) => {
+      if (!photo) return;
+      const clean = text
+        .replace(/[ \t]+/g, " ")
+        .split("\n")
+        .map((line) => line.trim())
+        .join("\n")
+        .replace(/\n{3,}/g, "\n\n")
+        .trim();
+      if (!clean) return;
+      setPhotoList((prev) => prev.map((p) => (p.id === photo.id ? { ...p, text: clean } : p)));
+      setToast("지문을 고쳤어요. 이 내용 그대로 읽고 피드백받아요.");
+    },
+    [photo]
+  );
+
+  const deletePhoto = useCallback(() => {
+    if (!photo) return;
+    stopPlayback();
+    setModelAudio(null);
+    setPhotoList((prev) => prev.filter((p) => p.id !== photo.id));
+    setPhotoIndex(0);
+    setPhotoCollapsed(false);
+    setToast("지문을 지웠어요. 사진은 처음부터 저장되지 않아요.");
+  }, [photo, stopPlayback]);
+
+  const stepPhoto = useCallback(
+    (delta: number) => {
+      const count = photoList.length;
+      if (count < 2) return;
+      stopPlayback();
+      setModelAudio(null);
+      setPhotoCollapsed(false);
+      setPhotoIndex((prev) => (((prev + delta) % count) + count) % count);
+    },
+    [photoList.length, stopPlayback]
+  );
+
+  const selectSavedPhoto = useCallback(
+    (id: string) => {
+      const at = photoList.findIndex((p) => p.id === id);
+      if (at < 0) return;
+      stopPlayback();
+      setModelAudio(null);
+      setPhotoIndex(at);
+      setPhotoCollapsed(false);
+    },
+    [photoList, stopPlayback]
+  );
+
   const previewVoice = useCallback(
     async (draft: AppSettings) => {
       const sample = "Here's how I sound. Tell me when you're ready, and we'll start the call.";
@@ -960,7 +1132,7 @@ export default function CoachApp() {
     setStatusSafe("idle");
   }, [cleanupCapture, setStatusSafe, stopPlayback]);
 
-  /* ── 6번 피드백 모음집: 복습 표시·개별 삭제·전체 비우기 ─────────────── */
+  /* ── 7번 피드백 모음집: 복습 표시·개별 삭제·전체 비우기 ─────────────── */
 
   const toggleLibraryDone = useCallback((id: string) => {
     setLibraryItems((prev) => prev.map((it) => (it.id === id ? { ...it, done: !it.done } : it)));
@@ -984,6 +1156,7 @@ export default function CoachApp() {
       // The reading card has to be open before they can read it.
       if (id === "read_aloud") setPassageCollapsed(false);
       if (id === "news-read") setArticleCollapsed(false);
+      if (id === "photo-read") setPhotoCollapsed(false);
     },
     [stopPlayback]
   );
@@ -1004,7 +1177,9 @@ export default function CoachApp() {
         ? SITUATION_STATUS[status]
         : newsMode
           ? NEWS_STATUS[status]
-          : STATUS_LINE[status];
+          : photoMode
+            ? PHOTO_STATUS[status]
+            : STATUS_LINE[status];
   const azureAvailable =
     settings.azureEnabled && (!!settings.azureKey.trim() || !!health?.azureServerKey);
   const needsKey = hydrated && !settings.openaiKey.trim() && health !== null && !health.openaiServerKey;
@@ -1202,6 +1377,33 @@ export default function CoachApp() {
         </div>
       ) : null}
 
+      {photoMode ? (
+        <div className="px-4 pt-3">
+          <PhotoCard
+            passage={photo}
+            index={photoCursor}
+            total={photoList.length}
+            saved={photoList}
+            collapsed={photoCollapsed}
+            onToggle={() => setPhotoCollapsed((v) => !v)}
+            onExpand={() => setPhotoCollapsed(false)}
+            onPrev={() => stepPhoto(-1)}
+            onNext={() => stepPhoto(1)}
+            onListen={() => {
+              if (photo) void listenToModel("photo", photoText(photo));
+            }}
+            onPickFile={(file) => void pickPhotoFile(file)}
+            onChangeText={changePhotoText}
+            onDelete={deletePhoto}
+            onSelectSaved={selectSavedPhoto}
+            loading={modelLoading}
+            playing={modelAudio?.key === "photo"}
+            busy={photoBusy}
+            disabled={status === "recording" || status === "processing"}
+          />
+        </div>
+      ) : null}
+
       {/* transcript */}
       <main
         ref={scrollRef}
@@ -1209,19 +1411,19 @@ export default function CoachApp() {
       >
         {showHero ? (
           <div className="animate-fade">
-            {readAloud || repeatMode || situationMode || newsMode ? null : (
+            {readAloud || repeatMode || situationMode || newsMode || photoMode ? null : (
               <div className="flex flex-col items-center text-center">
                 <CoachAvatar status="ready" size={58} live={false} />
                 <h1 className="mt-3 text-[21px] font-semibold leading-tight tracking-tight text-white">
                   말하면, 바로 교정받고
                   <br />
                   <span className="bg-gradient-to-r from-aqua via-sky to-violet bg-clip-text text-transparent">
-                    다섯 가지로 연습하기
+                    여섯 가지로 연습하기
                   </span>
                 </h1>
                 <p className="mt-1.5 max-w-[300px] text-[11.5px] leading-relaxed text-white/45">
                   고를 것도, 혼자 말을 꺼낼 일도 없어요. 어떤 모드든 코치가 먼저 말을 걸고,
-                  받은 피드백은 6번 모음집에 차곡차곡 쌓여요.
+                  받은 피드백은 7번 모음집에 차곡차곡 쌓여요.
                 </p>
               </div>
             )}
@@ -1265,14 +1467,14 @@ export default function CoachApp() {
                 </button>
               ))}
 
-              {/* 6번: 연습이 아니라, 지금까지 받은 피드백을 모아 보는 곳 */}
+              {/* 7번: 연습이 아니라, 지금까지 받은 피드백을 모아 보는 곳 */}
               <button
                 type="button"
                 onClick={() => setLibraryOpen(true)}
                 className="col-span-2 flex items-center gap-2 rounded-xl border border-aqua/25 bg-gradient-to-r from-aqua/[0.1] via-sky/[0.05] to-violet/[0.08] px-2.5 py-2 text-left transition active:scale-[0.99]"
               >
                 <span className="flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-aqua/80 text-[9px] font-bold tabular-nums text-ink-950">
-                  6
+                  7
                 </span>
                 <span className="text-[13px]">🗂️</span>
                 <span className="min-w-0 flex-1">
@@ -1327,7 +1529,9 @@ export default function CoachApp() {
                     ? "위 문장을 들어 보고 그대로 따라 읽으면 그 한 문장만 집중해서 봐 드려요."
                     : settings.scenarioId === "news-read"
                       ? "위 기사를 소리 내어 읽으면 원문과 다른 곳, 숫자·경제 용어 발음을 짚어 드려요."
-                    : "위 상황에 맞게 대답하면 코치가 상대역으로 받아 줘요."}
+                      : settings.scenarioId === "photo-read"
+                        ? "위 사진에서 뽑은 지문을 소리 내어 읽으면 단어 하나하나 대조해서 짚어 드려요."
+                        : "위 상황에 맞게 대답하면 코치가 상대역으로 받아 줘요."}
               </p>
             )}
 
@@ -1337,6 +1541,7 @@ export default function CoachApp() {
                 unlockAudio();
                 void startCall(true);
               }}
+              disabled={photoMode && !photo}
               className="btn-primary mt-2.5 w-full py-3 text-[14.5px]"
             >
               <span className="flex h-5 w-5 items-center justify-center rounded-full bg-ink-950/15">
@@ -1350,17 +1555,23 @@ export default function CoachApp() {
                     ? "상황 시작"
                     : settings.scenarioId === "news-read"
                       ? "기사 읽기 시작"
-                      : "코치가 먼저 말 걸기"}
+                      : settings.scenarioId === "photo-read"
+                        ? photo
+                          ? "지문 읽기 시작"
+                          : "먼저 사진을 올려 주세요"
+                        : "코치가 먼저 말 걸기"}
             </button>
           </div>
         ) : (
           <div className="space-y-3.5">
-            {turns.length === 0 && (readAloud || newsMode) ? (
+            {turns.length === 0 && (readAloud || newsMode || photoMode) ? (
               <div className="rounded-2xl border border-white/[0.07] bg-white/[0.025] px-3.5 py-3 text-center animate-fade">
                 <p className="text-[12px] leading-relaxed text-white/45">
                   {newsMode
                     ? "위 기사를 소리 내어 읽어 보세요. 마이크를 눌러 시작하고, 다 읽으면 다시 누르세요. 원문과 다른 곳과 숫자·경제 용어 발음을 짚어 드릴게요."
-                    : "위 지문을 소리 내어 읽어 보세요. 마이크를 눌러 시작하고, 다 읽으면 다시 누르세요. 단어 하나하나 지문과 대조해서 어긋한 곳을 짚어 드릴게요."}
+                    : photoMode
+                      ? "위 사진에서 뽑은 지문을 소리 내어 읽어 보세요. 마이크를 눌러 시작하고, 다 읽으면 다시 누르세요. 지문과 다른 곳을 단어 하나하나 짚어 드릴게요."
+                      : "위 지문을 소리 내어 읽어 보세요. 마이크를 눌러 시작하고, 다 읽으면 다시 누르세요. 단어 하나하나 지문과 대조해서 어긋한 곳을 짚어 드릴게요."}
                 </p>
               </div>
             ) : null}

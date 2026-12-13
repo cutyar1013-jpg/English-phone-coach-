@@ -1,7 +1,7 @@
 import type { CoachFeedback, ScenarioId, Turn } from "./types";
 
 /**
- * 6번 피드백 모음집의 저장소.
+ * 7번 피드백 모음집의 저장소.
  *
  * 코치가 매 턴 돌려주는 피드백(발음·표현·억양·어휘·낭독 오류)을 한 줄씩 잘라
  * `echo.feedback.v1`에 쌓아 둔다. 세션 기록(`echo.session.v1`)은 "새 세션 시작"에
@@ -98,6 +98,7 @@ const MODE_LABEL: Record<ScenarioId, string> = {
   repeat_sentence: "한 문장 따라",
   situation: "상황 대화",
   "news-read": "경제 기사",
+  "photo-read": "사진 지문",
 };
 
 export function modeLabel(id: ScenarioId | undefined): string {
@@ -110,6 +111,7 @@ function inferMode(turn: Turn, fallback: ScenarioId): ScenarioId {
   if (turn.referenceKind === "passage") return "read_aloud";
   if (turn.referenceKind === "sentence") return "repeat_sentence";
   if (turn.referenceKind === "article") return "news-read";
+  if (turn.referenceKind === "photo") return "photo-read";
   return fallback;
 }
 

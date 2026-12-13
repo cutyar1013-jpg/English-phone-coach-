@@ -78,8 +78,9 @@ export async function POST(req: Request) {
     const topic = (payload.topic ?? "").slice(0, 300);
     const history = sanitizeHistory(payload.history);
     // The printed text the learner was reading — a literature excerpt (Read Aloud),
-    // one model line (Sentence Repeat) or a CNBC article (경제 기사 읽기). Only
-    // trusted for those modes, trimmed hard, and never fed to Whisper as a prompt.
+    // one model line (Sentence Repeat), a CNBC article (경제 기사 읽기) or the passage
+    // pulled out of her own class material (사진 지문 읽기). Only trusted for those
+    // modes, trimmed hard, and never fed to Whisper as a prompt.
     const referenceKind: ReferenceKind | null =
       scenario.id === "read_aloud"
         ? "passage"
@@ -87,7 +88,9 @@ export async function POST(req: Request) {
           ? "sentence"
           : scenario.id === "news-read"
             ? "article"
-            : null;
+            : scenario.id === "photo-read"
+              ? "photo"
+              : null;
     const referenceText =
       referenceKind && typeof payload.referenceText === "string"
         ? payload.referenceText
