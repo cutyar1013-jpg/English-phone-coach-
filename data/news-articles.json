@@ -1,57 +1,57 @@
 {
-  "updatedAt": "2026-12-12",
+  "updatedAt": "2026-12-14",
   "source": "CNBC",
   "note": "Mode 5 (경제 기사 읽기) reads from this file. Each article's `text` is a 5-sentence, 60–90 word adaptation of the linked CNBC piece, one sentence per line, so the learner reads five clean lines. A refresh run replaces `articles` and bumps `updatedAt`; ids must stay unique because echo.news.v1 stores the position.",
   "articles": [
     {
-      "id": "2026-12-10-november-cpi-inflation",
-      "headline": "November consumer prices dip 0.1% on falling gas costs, annual rate at 3.7%",
+      "id": "2026-12-13-four-big-things-this-week",
+      "headline": "4 big things we're watching in the stock market this week",
       "source": "CNBC",
-      "publishedAt": "2026-12-10",
-      "url": "https://www.cnbc.com/2026/12/10/cpi-inflation-report-november-2026.html",
-      "summaryKo": "11월 미국 소비자물가가 휘발유 값 하락 덕분에 전달보다 0.1% 내렸지만, 식료품과 주거비가 올라 연간 상승률은 3.7%에 머물렀어요.",
-      "text": "U.S. consumer prices edged down 0.1 percent in November, helped by an 8.6 percent drop in gasoline costs.\nStill, the annual inflation rate held at 3.7 percent, matching Wall Street estimates.\nCore inflation, which excludes food and energy, rose 0.2 percent for the month and 2.9 percent from a year earlier.\nFood and shelter prices continued to climb, showing that underlying price pressures remain sticky.\nThe report arrived a day after the Federal Reserve raised rates and signaled more hikes next year.",
-      "tipKo": "'edged down'은 '소폭 하락했다'라는 뜻이고, 'sticky'는 물가 기사에서 '쉽게 떨어지지 않고 버티는'이라는 뜻으로 자주 써요."
+      "publishedAt": "2026-12-13",
+      "url": "https://www.cnbc.com/investingclub/2026/12/13/4-big-things-were-watching-in-the-stock-market-this-week.html",
+      "summaryKo": "이번 주 뉴욕 증시는 화요일 생산자물가와 수요일 소매판매 지표, 그리고 오라클과 마이크론의 실적 발표에 주목하고 있어요.",
+      "text": "Wall Street faces a busy week of fresh economic data and key artificial intelligence earnings.\nOn Tuesday, the producer price index will show whether cost pressures are building across supply chains.\nWednesday's November retail sales report will reveal if American consumer spending stayed strong after Black Friday.\nHousing starts and building permits on Thursday will offer a look at a market frozen by seven-percent mortgage rates.\nFinally, earnings from Oracle and Micron will test the durability of massive AI data center investments.",
+      "tipKo": "'durability'는 '지속 가능성, 내구성'이라는 뜻으로 '듀어러빌리티(/ˌdʊrəˈbɪləti/)'처럼 강세를 살려 읽어 보세요."
     },
     {
-      "id": "2026-12-11-stocks-rebound-ai-selloff",
-      "headline": "Nasdaq rallies 1.5% Friday as stocks recover from brutal AI sell-off",
+      "id": "2026-12-11-santa-rally-hopes-fade",
+      "headline": "Stock market next week: Outlook for Dec. 14-18, 2026",
       "source": "CNBC",
       "publishedAt": "2026-12-11",
-      "url": "https://www.cnbc.com/2026/12/10/stock-market-today-live-updates.html",
-      "summaryKo": "목요일 AI 데이터센터 투자 불안으로 급락했던 뉴욕 증시가 금요일에는 나스닥 1.5% 상승으로 반등했지만, 주간 기준으로는 여전히 하락세예요.",
-      "text": "U.S. stocks rebounded on Friday as investors bought back shares after a steep sell-off the day before.\nThe Nasdaq Composite jumped 1.5 percent, while the S&P 500 added 0.9 percent.\nBig tech names led the bounce, with Meta rising 5 percent and chipmaker Micron surging 7 percent.\nThursday's drop followed news that an Nvidia-backed firm paused construction on an AI data center.\nEven with Friday's gains, the major indexes remain on track for sharp weekly losses.",
-      "tipKo": "'rebounded'는 '반등했다'이고, 'on track for'는 '~할 추세다, ~로 향하고 있다'라는 뜻이니 한 덩어리로 읽으세요."
+      "url": "https://www.cnbc.com/2026/12/11/stock-market-next-week-outlook-for-dec-14-18-2026-.html",
+      "summaryKo": "연준의 매파적인 점도표와 변동성 지수 상승 속에 월가에서는 올해 연말 산타 랠리를 기대하기 어렵다는 목소리가 커지고 있어요.",
+      "text": "Hopes for a year-end Santa Claus rally are dimming quickly on Wall Street.\nWith just thirteen trading days left in the year, the Nasdaq remains in correction territory.\nA hawkish Federal Reserve forecast has raised the stakes for every upcoming inflation report.\nEven numbers that merely meet expectations could disappoint investors looking for relief from higher rates.\nMeanwhile, Wall Street's fear gauge spiked above twenty-six last week before easing back near twenty-two.",
+      "tipKo": "'hawkish'는 금리 인상에 적극적인 '매파적인'이라는 뜻이고, 'raise the stakes'는 '판돈(부담)을 키우다'라는 표현이에요."
     },
     {
-      "id": "2026-12-11-treasury-yields-slide",
-      "headline": "Treasury yields slide as investors seek shelter from stock volatility",
+      "id": "2026-12-11-fed-goolsbee-waller-inflation",
+      "headline": "Fed's Goolsbee worries that inflation is 'getting worse'; Waller presses case for more hikes",
       "source": "CNBC",
       "publishedAt": "2026-12-11",
-      "url": "https://www.cnbc.com/2026/12/11/treasury-yields-bonds-fed.html",
-      "summaryKo": "기술주 급락 여파로 투자자들이 안전자산인 미국 국채로 몰리면서 10년물 국채 금리가 4.87%대로 내려앉았어요.",
-      "text": "U.S. Treasury yields fell on Friday as nervous investors moved money into safer government bonds.\nThe benchmark 10-year yield dropped more than five basis points to about 4.87 percent.\nBond yields move in the opposite direction of prices, so higher demand pushes yields down.\nSafety buying picked up after an AI-driven stock sell-off spread from Wall Street to global markets.\nTraders are now watching next week's producer inflation data for clues on the Fed's next move.",
-      "tipKo": "'basis points'는 금리 변동을 나타낼 때 쓰는 단위로 1bp가 0.01%이고, 'yield'는 '일드'로 발음해요."
+      "url": "https://www.cnbc.com/2026/12/11/chicago-fed-president-goolsbee-worries-that-inflation-is-getting-worse.html",
+      "summaryKo": "연준 인사들이 서비스와 전자제품 물가가 다시 오르고 있다며 내년 추가 금리 인상이 필요하다는 강경한 입장을 밝혔어요.",
+      "text": "Federal Reserve officials warned on Friday that inflation progress may be stalling out in key areas.\nChicago Fed President Austan Goolsbee said price pressures are worsening in services and consumer electronics.\nStrong demand for computer chips linked to artificial intelligence has pushed electronics prices up fifteen percent.\nFed Governor Christopher Waller also backed the case for two or three more rate hikes in 2027.\nTheir remarks followed Wednesday's quarter-point rate increase, which lifted the benchmark range above four percent.",
+      "tipKo": "'stall out'은 '정체되다, 멈춰 서다'라는 구동사이고, 'quarter-point'는 0.25%포인트를 말할 때 자주 써요."
     },
     {
-      "id": "2026-12-10-ai-entry-level-jobs",
-      "headline": "Fewer entry-level jobs due to AI could cost U.S. economy $11 billion",
+      "id": "2026-12-11-oil-plunges-multi-month-lows",
+      "headline": "Tech sell-off hits global stocks and oil plunges to multi-month lows",
       "source": "CNBC",
-      "publishedAt": "2026-12-10",
-      "url": "https://www.cnbc.com/2026/12/10/ai-entry-level-jobs-us-economy.html",
-      "summaryKo": "AI 확산으로 대졸 신입 사무직 채용이 줄어들면서 미국 경제가 해마다 약 110억 달러 규모의 손실을 볼 수 있다는 분석이 나왔어요.",
-      "text": "Fewer white-collar jobs for young college graduates could cost the U.S. economy about 11 billion dollars a year.\nA new report says firms in AI-exposed fields hired 159,000 fewer workers aged 22 to 24 since late 2022.\nThat slowdown also hurts local service jobs, such as restaurants and hair salons, as young workers spend less.\nMore young adults are staying with their parents to save money on rent and food.\nEconomists warn that fewer entry-level roles today could mean fewer experienced specialists later.",
-      "tipKo": "'white-collar'는 사무직을 뜻하고, '159,000'은 'one hundred fifty-nine thousand'로 또박또박 끊어 읽어 보세요."
+      "publishedAt": "2026-12-11",
+      "url": "https://www.cnbc.com/2026/12/11/briefing-room-tech-selloff-stocks.html",
+      "summaryKo": "중동 긴장 완화 조짐과 선진국 수요 둔화 전망이 겹치면서 국제 유가가 지난 8월 이후 가장 낮은 수준으로 급락했어요.",
+      "text": "Crude oil prices tumbled to their lowest levels since August on Friday, dragging energy stocks lower.\nWest Texas Intermediate crude dropped about five dollars a barrel as Middle East tensions showed signs of easing.\nThe International Energy Agency also lowered its global oil supply forecast for 2027.\nOfficials noted that oil demand is slowing across developed economies, with several countries showing annual declines.\nLower fuel costs offered brief relief to retail and travel stocks during a turbulent week for markets.",
+      "tipKo": "'tumbled'는 가격이 '곤두박질쳤다'는 뜻이고, 'turbulent'는 시장이 '요동치는, 격동적인'이라는 뜻으로 '터뷸런트'로 읽어요."
     },
     {
-      "id": "2026-12-10-costco-panic-buying",
-      "headline": "Costco CEO says tech outages sparked panic buying, lifting quarterly results",
+      "id": "2026-12-12-ai-financing-fears-weekly-loss",
+      "headline": "AI financing fears and a hawkish Fed hammer stocks",
       "source": "CNBC",
-      "publishedAt": "2026-12-10",
-      "url": "https://www.cnbc.com/2026/12/10/costco-ceo-says-panic-buying-amid-tech-outages-boosted-sales-including-of-1300-massage-chairs.html",
-      "summaryKo": "11월 초 잇따른 IT 장애로 소비자들이 생필품을 사재기하면서 코스트코의 11월 매출이 1년 전보다 12% 가까이 뛰었어요.",
-      "text": "Costco reported stronger quarterly results this week after major IT outages pushed shoppers to stock up.\nDisruptions in early November hit airlines and banks, prompting customers to buy extra household essentials.\nThat surge in store traffic helped lift Costco's November sales by nearly 12 percent from a year earlier.\nQuarterly operating income also climbed almost 19 percent, and membership renewal rates reached 90 percent.\nThe company even saw strong demand for big-ticket items like 1,300-dollar massage chairs.",
-      "tipKo": "'outage'는 서비스·전산 '장애(중단)'를 뜻하며 '아우티지(/ˈaʊtɪdʒ/)'로 읽고, 'big-ticket items'는 고가 상품을 말해요."
+      "publishedAt": "2026-12-12",
+      "url": "https://www.cnbc.com/investingclub/2026/12/12/ai-financing-fears-and-a-hawkish-fed-hammer-stocks-heres-what-were-buying-and-selling.html",
+      "summaryKo": "AI 데이터센터 자금 조달 우려와 연준의 금리 인상 여파로 지난주 다우·S&P500·나스닥 3대 지수가 모두 하락 마감했어요.",
+      "text": "All three major U.S. stock indexes finished last week lower amid AI financing worries and rate fears.\nThe Dow Jones Industrial Average lost three and a half percent, while the S&P 500 fell three point two percent.\nTech stocks took a hit after an Nvidia-backed firm paused construction on a data center campus to seek funding.\nThat announcement raised fresh doubts about whether smaller AI players can afford massive infrastructure plans.\nEven cybersecurity stocks, which rallied earlier in the week, could not escape the broader market pullback.",
+      "tipKo": "'amid'는 '~ 가운데, ~ 속에서'라는 뜻으로 뉴스에서 아주 자주 나오고, 'pullback'은 주가의 '일시적 하락(조정)'을 뜻해요."
     }
   ]
 }
