@@ -1,57 +1,57 @@
 {
-  "updatedAt": "2026-12-14",
+  "updatedAt": "2026-12-17",
   "source": "CNBC",
   "note": "Mode 5 (경제 기사 읽기) reads from this file. Each article's `text` is a 5-sentence, 60–90 word adaptation of the linked CNBC piece, one sentence per line, so the learner reads five clean lines. A refresh run replaces `articles` and bumps `updatedAt`; ids must stay unique because echo.news.v1 stores the position.",
   "articles": [
     {
-      "id": "2026-12-13-four-big-things-this-week",
-      "headline": "4 big things we're watching in the stock market this week",
+      "id": "2026-12-16-treasury-yields-retail-sales",
+      "headline": "Treasury yields: Investors weigh retail sales data, stock market moves",
       "source": "CNBC",
-      "publishedAt": "2026-12-13",
-      "url": "https://www.cnbc.com/investingclub/2026/12/13/4-big-things-were-watching-in-the-stock-market-this-week.html",
-      "summaryKo": "이번 주 뉴욕 증시는 화요일 생산자물가와 수요일 소매판매 지표, 그리고 오라클과 마이크론의 실적 발표에 주목하고 있어요.",
-      "text": "Wall Street faces a busy week of fresh economic data and key artificial intelligence earnings.\nOn Tuesday, the producer price index will show whether cost pressures are building across supply chains.\nWednesday's November retail sales report will reveal if American consumer spending stayed strong after Black Friday.\nHousing starts and building permits on Thursday will offer a look at a market frozen by seven-percent mortgage rates.\nFinally, earnings from Oracle and Micron will test the durability of massive AI data center investments.",
-      "tipKo": "'durability'는 '지속 가능성, 내구성'이라는 뜻으로 '듀어러빌리티(/ˌdʊrəˈbɪləti/)'처럼 강세를 살려 읽어 보세요."
+      "publishedAt": "2026-12-16",
+      "url": "https://www.cnbc.com/2026/12/16/us-treasurys-bonds-yields.html",
+      "summaryKo": "11월 소매판매가 보합에 그치고 연준 이사가 AI 투자 수익성 경고를 내놓으면서 미국 10년물 국채 금리가 4.9% 가까이 올랐어요.",
+      "text": "U.S. Treasury yields climbed on Wednesday as investors weighed flat retail sales and a shaky stock market.\nThe benchmark ten-year yield rose six basis points to nearly four point nine percent.\nNovember retail sales were unchanged, matching expectations as consumers grew more cautious.\nMeanwhile, Federal Reserve Governor Michelle Bowman warned of a sharp market correction if artificial intelligence returns disappoint.\nThe S&P 500 managed a small rebound, yet it remains barely positive for the year.",
+      "tipKo": "'basis point'는 금리를 말할 때 쓰는 0.01%포인트 단위이고, 'barely positive'는 '간신히 플러스(+)권을 유지하다'라는 뜻이에요."
     },
     {
-      "id": "2026-12-11-santa-rally-hopes-fade",
-      "headline": "Stock market next week: Outlook for Dec. 14-18, 2026",
+      "id": "2026-12-15-williams-fed-hikes-ai",
+      "headline": "New York Fed President Williams points to more rate hikes, cites AI's impact",
       "source": "CNBC",
-      "publishedAt": "2026-12-11",
-      "url": "https://www.cnbc.com/2026/12/11/stock-market-next-week-outlook-for-dec-14-18-2026-.html",
-      "summaryKo": "연준의 매파적인 점도표와 변동성 지수 상승 속에 월가에서는 올해 연말 산타 랠리를 기대하기 어렵다는 목소리가 커지고 있어요.",
-      "text": "Hopes for a year-end Santa Claus rally are dimming quickly on Wall Street.\nWith just thirteen trading days left in the year, the Nasdaq remains in correction territory.\nA hawkish Federal Reserve forecast has raised the stakes for every upcoming inflation report.\nEven numbers that merely meet expectations could disappoint investors looking for relief from higher rates.\nMeanwhile, Wall Street's fear gauge spiked above twenty-six last week before easing back near twenty-two.",
-      "tipKo": "'hawkish'는 금리 인상에 적극적인 '매파적인'이라는 뜻이고, 'raise the stakes'는 '판돈(부담)을 키우다'라는 표현이에요."
+      "publishedAt": "2026-12-15",
+      "url": "https://www.cnbc.com/2026/12/15/rate-hikes-ai-new-york-fed-williams.html",
+      "summaryKo": "존 윌리엄스 뉴욕 연은 총재가 AI 투자 붐이 물가 상승을 자극하고 있다며 내년 추가 금리 인상 가능성을 시사했어요.",
+      "text": "New York Fed President John Williams signaled Tuesday that interest rates will likely need to rise further next year.\nHe noted that while overall inflation is drifting lower, pricing pressures remain far too high.\nWilliams pointed to the artificial intelligence boom as a persistent driver of inflation across the supply chain.\nHe described a two-track economy where AI spending surges while housing and traditional construction lag behind.\nInvestors now see a strong chance of another quarter-point hike at the January policy meeting.",
+      "tipKo": "'persistent'는 '지속적인, 끈질긴'이라는 뜻으로 '퍼시스턴트(/pərˈsɪstənt/)'처럼 둘째 음절에 강세를 두어 읽어 보세요."
     },
     {
-      "id": "2026-12-11-fed-goolsbee-waller-inflation",
-      "headline": "Fed's Goolsbee worries that inflation is 'getting worse'; Waller presses case for more hikes",
+      "id": "2026-12-15-sp500-2027-strategist-survey",
+      "headline": "S&P 500 2027 outlook: Wall Street strategists see 21% upside",
       "source": "CNBC",
-      "publishedAt": "2026-12-11",
-      "url": "https://www.cnbc.com/2026/12/11/chicago-fed-president-goolsbee-worries-that-inflation-is-getting-worse.html",
-      "summaryKo": "연준 인사들이 서비스와 전자제품 물가가 다시 오르고 있다며 내년 추가 금리 인상이 필요하다는 강경한 입장을 밝혔어요.",
-      "text": "Federal Reserve officials warned on Friday that inflation progress may be stalling out in key areas.\nChicago Fed President Austan Goolsbee said price pressures are worsening in services and consumer electronics.\nStrong demand for computer chips linked to artificial intelligence has pushed electronics prices up fifteen percent.\nFed Governor Christopher Waller also backed the case for two or three more rate hikes in 2027.\nTheir remarks followed Wednesday's quarter-point rate increase, which lifted the benchmark range above four percent.",
-      "tipKo": "'stall out'은 '정체되다, 멈춰 서다'라는 구동사이고, 'quarter-point'는 0.25%포인트를 말할 때 자주 써요."
+      "publishedAt": "2026-12-15",
+      "url": "https://www.cnbc.com/2026/12/15/sp-500-2027-wall-street-strategist-survey-ai-outlook.html",
+      "summaryKo": "올해 말 증시 조정에도 불구하고 월가 전략가들은 내년 AI 랠리가 재개되며 S&P 500이 평균 21% 오를 것으로 내다봤어요.",
+      "text": "Wall Street's top strategists expect the artificial intelligence rally to roar back next year after a sluggish finish to 2026.\nA new CNBC survey shows an average S&P 500 target of over eight thousand four hundred, implying a twenty-one percent gain.\nThat upbeat forecast contrasts sharply with recent market anxiety over higher rates and slowing tech earnings.\nDeutsche Bank's chief strategist called the current pullback normal and urged investors to stay with major cloud companies.\nHe believes steady infrastructure spending will continue lifting tech revenues in the months ahead.",
+      "tipKo": "'sluggish'는 '부진한, 더딘'이라는 뜻이고, 'roar back'은 '힘차게 되살아나다'라는 생생한 표현이에요."
     },
     {
-      "id": "2026-12-11-oil-plunges-multi-month-lows",
-      "headline": "Tech sell-off hits global stocks and oil plunges to multi-month lows",
+      "id": "2026-12-15-main-street-squeezed",
+      "headline": "Main Street feels squeezed even as the economy grows",
       "source": "CNBC",
-      "publishedAt": "2026-12-11",
-      "url": "https://www.cnbc.com/2026/12/11/briefing-room-tech-selloff-stocks.html",
-      "summaryKo": "중동 긴장 완화 조짐과 선진국 수요 둔화 전망이 겹치면서 국제 유가가 지난 8월 이후 가장 낮은 수준으로 급락했어요.",
-      "text": "Crude oil prices tumbled to their lowest levels since August on Friday, dragging energy stocks lower.\nWest Texas Intermediate crude dropped about five dollars a barrel as Middle East tensions showed signs of easing.\nThe International Energy Agency also lowered its global oil supply forecast for 2027.\nOfficials noted that oil demand is slowing across developed economies, with several countries showing annual declines.\nLower fuel costs offered brief relief to retail and travel stocks during a turbulent week for markets.",
-      "tipKo": "'tumbled'는 가격이 '곤두박질쳤다'는 뜻이고, 'turbulent'는 시장이 '요동치는, 격동적인'이라는 뜻으로 '터뷸런트'로 읽어요."
+      "publishedAt": "2026-12-15",
+      "url": "https://www.cnbc.com/2026/12/15/us-economic-growth-wages-small-business.html",
+      "summaryKo": "미국 경제는 3분기 4.3% 성장했지만 임금 상승이 물가를 못 따라가고 소상공인 체감 경기도 2년 만에 최저로 떨어졌어요.",
+      "text": "The U.S. economy grew at a healthy four point three percent pace in the third quarter, yet many Americans feel left behind.\nPrivate-sector wages have struggled to keep pace with inflation, squeezing household purchasing power and raising credit card debt.\nIn fact, the share of economic output going to workers recently fell to a record low.\nSmall business optimism also dropped to a two-year low amid higher borrowing costs and labor shortages.\nIn a recent CNBC survey, roughly eight out of ten people rated the economy as fair or poor.",
+      "tipKo": "'purchasing power'는 '구매력'이라는 핵심 경제 용어이고, 'left behind'는 '뒤처지다, 소외되다'라는 뜻이에요."
     },
     {
-      "id": "2026-12-12-ai-financing-fears-weekly-loss",
-      "headline": "AI financing fears and a hawkish Fed hammer stocks",
+      "id": "2026-12-15-november-ppi-core-rise",
+      "headline": "PPI November 2026: Wholesale prices fell 0.1%, but core excluding food and energy rose 0.4%",
       "source": "CNBC",
-      "publishedAt": "2026-12-12",
-      "url": "https://www.cnbc.com/investingclub/2026/12/12/ai-financing-fears-and-a-hawkish-fed-hammer-stocks-heres-what-were-buying-and-selling.html",
-      "summaryKo": "AI 데이터센터 자금 조달 우려와 연준의 금리 인상 여파로 지난주 다우·S&P500·나스닥 3대 지수가 모두 하락 마감했어요.",
-      "text": "All three major U.S. stock indexes finished last week lower amid AI financing worries and rate fears.\nThe Dow Jones Industrial Average lost three and a half percent, while the S&P 500 fell three point two percent.\nTech stocks took a hit after an Nvidia-backed firm paused construction on a data center campus to seek funding.\nThat announcement raised fresh doubts about whether smaller AI players can afford massive infrastructure plans.\nEven cybersecurity stocks, which rallied earlier in the week, could not escape the broader market pullback.",
-      "tipKo": "'amid'는 '~ 가운데, ~ 속에서'라는 뜻으로 뉴스에서 아주 자주 나오고, 'pullback'은 주가의 '일시적 하락(조정)'을 뜻해요."
+      "publishedAt": "2026-12-15",
+      "url": "https://www.cnbc.com/2026/12/15/wholesale-prices-fell-0point1percent-in-november-but-core-excluding-food-and-energy-rose-0point4percent.html",
+      "summaryKo": "11월 미국 생산자물가는 휘발유 가격 하락 덕분에 0.1% 내렸지만, 식품·에너지를 뺀 근원 물가는 0.4% 올라 예상을 웃돌았어요.",
+      "text": "U.S. wholesale prices dipped slightly in November, but underlying inflation pressures stayed surprisingly firm.\nThe headline producer price index fell zero point one percent, mostly thanks to a sharp drop in gasoline costs.\nHowever, core prices excluding food and energy jumped zero point four percent, doubling Wall Street's forecast.\nCircuit boards and electronics modules surged over thirty percent as demand for AI hardware remained intense.\nEconomists warn that lingering energy and tech supply costs could keep price pressures alive well into 2027.",
+      "tipKo": "'underlying'은 '근원적인, 기저에 깔린'이라는 뜻으로 '언덜라잉(/ˌʌndərˈlaɪɪŋ/)'처럼 읽고, 'lingering'은 '오래 남는'이라는 뜻이에요."
     }
   ]
 }
