@@ -1,57 +1,57 @@
 {
-  "updatedAt": "2026-12-17",
+  "updatedAt": "2026-12-19",
   "source": "CNBC",
   "note": "Mode 5 (경제 기사 읽기) reads from this file. Each article's `text` is a 5-sentence, 60–90 word adaptation of the linked CNBC piece, one sentence per line, so the learner reads five clean lines. A refresh run replaces `articles` and bumps `updatedAt`; ids must stay unique because echo.news.v1 stores the position.",
   "articles": [
     {
-      "id": "2026-12-16-treasury-yields-retail-sales",
-      "headline": "Treasury yields: Investors weigh retail sales data, stock market moves",
+      "id": "2026-12-17-goolsbee-ai-inflation",
+      "headline": "Chicago Fed's Goolsbee warns AI is posing 'dangerous' inflation threat",
       "source": "CNBC",
-      "publishedAt": "2026-12-16",
-      "url": "https://www.cnbc.com/2026/12/16/us-treasurys-bonds-yields.html",
-      "summaryKo": "11월 소매판매가 보합에 그치고 연준 이사가 AI 투자 수익성 경고를 내놓으면서 미국 10년물 국채 금리가 4.9% 가까이 올랐어요.",
-      "text": "U.S. Treasury yields climbed on Wednesday as investors weighed flat retail sales and a shaky stock market.\nThe benchmark ten-year yield rose six basis points to nearly four point nine percent.\nNovember retail sales were unchanged, matching expectations as consumers grew more cautious.\nMeanwhile, Federal Reserve Governor Michelle Bowman warned of a sharp market correction if artificial intelligence returns disappoint.\nThe S&P 500 managed a small rebound, yet it remains barely positive for the year.",
-      "tipKo": "'basis point'는 금리를 말할 때 쓰는 0.01%포인트 단위이고, 'barely positive'는 '간신히 플러스(+)권을 유지하다'라는 뜻이에요."
+      "publishedAt": "2026-12-17",
+      "url": "https://www.cnbc.com/2026/12/17/ai-inflation-goolsbee-fed.html",
+      "summaryKo": "시카고 연은 굴스비 총재가 AI 데이터센터 투자발 수요 과열이 더 고질적인 인플레이션을 만들 수 있다며 '위험한' 물가 압력이라고 경고했어요.",
+      "text": "Chicago Fed President Austan Goolsbee warned Thursday that artificial intelligence is creating a more dangerous kind of inflation.\nHe said price pressures from energy and tariffs are fading, but the AI data center buildout is driving overheated demand.\nThat kind of inflation tends to be far more persistent and harder to cool down, he added.\nGoolsbee would not commit to a rate hike in January, saying the whole problem is on the inflation side.\nHe said AI cost pressure has jumped out of its lane over the past six months.",
+      "tipKo": "'overheated demand'는 '과열된 수요', 'jump out of its lane'은 '원래 영역을 벗어나다'라는 뜻이에요."
     },
     {
-      "id": "2026-12-15-williams-fed-hikes-ai",
-      "headline": "New York Fed President Williams points to more rate hikes, cites AI's impact",
+      "id": "2026-12-17-nike-q2-earnings-miss",
+      "headline": "Nike misses earnings and revenue estimates as sales drop in all key markets",
       "source": "CNBC",
-      "publishedAt": "2026-12-15",
-      "url": "https://www.cnbc.com/2026/12/15/rate-hikes-ai-new-york-fed-williams.html",
-      "summaryKo": "존 윌리엄스 뉴욕 연은 총재가 AI 투자 붐이 물가 상승을 자극하고 있다며 내년 추가 금리 인상 가능성을 시사했어요.",
-      "text": "New York Fed President John Williams signaled Tuesday that interest rates will likely need to rise further next year.\nHe noted that while overall inflation is drifting lower, pricing pressures remain far too high.\nWilliams pointed to the artificial intelligence boom as a persistent driver of inflation across the supply chain.\nHe described a two-track economy where AI spending surges while housing and traditional construction lag behind.\nInvestors now see a strong chance of another quarter-point hike at the January policy meeting.",
-      "tipKo": "'persistent'는 '지속적인, 끈질긴'이라는 뜻으로 '퍼시스턴트(/pərˈsɪstənt/)'처럼 둘째 음절에 강세를 두어 읽어 보세요."
+      "publishedAt": "2026-12-17",
+      "url": "https://www.cnbc.com/2026/12/17/nike-nke-q2-2027-earnings.html",
+      "summaryKo": "나이키가 분기 실적이 시장 예상치를 살짝 밑돌고 모든 주요 지역에서 매출이 줄었지만, 연간 전망은 그대로 유지했어요.",
+      "text": "Nike reported quarterly earnings and revenue on Thursday that narrowly missed Wall Street's expectations.\nCompanywide revenue fell eleven percent to eleven point zero two billion dollars.\nSales dropped in every major market, with North America down eight percent and Greater China plunging twenty-nine percent.\nEven so, the sportswear giant reaffirmed its full-year outlook and said its turnaround plan is on track.\nCEO Elliott Hill told analysts the company is now focused on execution and delivering the targets it set.",
+      "tipKo": "'narrowly miss'는 '간신히 빗나가다, 살짝 못 미치다'이고, 'reaffirm the outlook'은 '전망을 다시 확인하다(유지하다)'라는 뜻이에요."
     },
     {
-      "id": "2026-12-15-sp500-2027-strategist-survey",
-      "headline": "S&P 500 2027 outlook: Wall Street strategists see 21% upside",
+      "id": "2026-12-18-micron-earnings-chip-rally",
+      "headline": "Micron earnings test tech-fueled stock market rally",
       "source": "CNBC",
-      "publishedAt": "2026-12-15",
-      "url": "https://www.cnbc.com/2026/12/15/sp-500-2027-wall-street-strategist-survey-ai-outlook.html",
-      "summaryKo": "올해 말 증시 조정에도 불구하고 월가 전략가들은 내년 AI 랠리가 재개되며 S&P 500이 평균 21% 오를 것으로 내다봤어요.",
-      "text": "Wall Street's top strategists expect the artificial intelligence rally to roar back next year after a sluggish finish to 2026.\nA new CNBC survey shows an average S&P 500 target of over eight thousand four hundred, implying a twenty-one percent gain.\nThat upbeat forecast contrasts sharply with recent market anxiety over higher rates and slowing tech earnings.\nDeutsche Bank's chief strategist called the current pullback normal and urged investors to stay with major cloud companies.\nHe believes steady infrastructure spending will continue lifting tech revenues in the months ahead.",
-      "tipKo": "'sluggish'는 '부진한, 더딘'이라는 뜻이고, 'roar back'은 '힘차게 되살아나다'라는 생생한 표현이에요."
+      "publishedAt": "2026-12-18",
+      "url": "https://www.cnbc.com/2026/12/18/micron-earnings-tech-stock-market.html",
+      "summaryKo": "마이크론이 1분기 매출 636억 달러로 시장 예상을 웃돌았지만 다음 분기 전망이 기대에 못 미쳐, 주가가 시간외에서 7% 넘게 빠졌어요.",
+      "text": "Micron reported a record quarter on Thursday, with revenue more than quadrupling from a year ago to sixty-three point six billion dollars.\nThe memory chip maker beat estimates and forecast about sixty-eight billion dollars in sales this quarter.\nEven so, the stock fell over seven percent in extended trading because that outlook was not strong enough for investors.\nMicron also said it expects global smartphone and laptop shipments to slow next year.\nThe report pressured a chip rally that had lifted the Nasdaq more than four percent a day earlier.",
+      "tipKo": "'quadruple'은 '네 배가 되다'라는 뜻으로 '콰드루플(/kwɒˈdruːpl/)'처럼 둘째 음절에 강세를 두고, 'in extended trading'은 '시간 외 거래에서'예요."
     },
     {
-      "id": "2026-12-15-main-street-squeezed",
-      "headline": "Main Street feels squeezed even as the economy grows",
+      "id": "2026-12-18-treasury-yields-three-day-rise",
+      "headline": "Treasury yields extend 3-day rise as 10-year hovers just under 5%",
       "source": "CNBC",
-      "publishedAt": "2026-12-15",
-      "url": "https://www.cnbc.com/2026/12/15/us-economic-growth-wages-small-business.html",
-      "summaryKo": "미국 경제는 3분기 4.3% 성장했지만 임금 상승이 물가를 못 따라가고 소상공인 체감 경기도 2년 만에 최저로 떨어졌어요.",
-      "text": "The U.S. economy grew at a healthy four point three percent pace in the third quarter, yet many Americans feel left behind.\nPrivate-sector wages have struggled to keep pace with inflation, squeezing household purchasing power and raising credit card debt.\nIn fact, the share of economic output going to workers recently fell to a record low.\nSmall business optimism also dropped to a two-year low amid higher borrowing costs and labor shortages.\nIn a recent CNBC survey, roughly eight out of ten people rated the economy as fair or poor.",
-      "tipKo": "'purchasing power'는 '구매력'이라는 핵심 경제 용어이고, 'left behind'는 '뒤처지다, 소외되다'라는 뜻이에요."
+      "publishedAt": "2026-12-18",
+      "url": "https://www.cnbc.com/2026/12/18/treasury-yields-bonds-fed.html",
+      "summaryKo": "10년물 국채 금리가 3일째 올라 5% 바로 아래까지 다가섰고, 예상을 크게 웃돈 11월 수입물가와 연준의 추가 금리 인상 전망이 배경이 됐어요.",
+      "text": "Treasury yields edged higher on Friday, extending a three-day climb as investors weighed a rebound in stocks and oil.\nThe benchmark ten-year Treasury yield rose about one basis point to just under five percent.\nThe two-year yield, which reflects expectations for Fed policy, also moved up to above four point eight percent.\nInvestors also digested data showing import prices jumped zero point eight percent in November, far above forecasts.\nMarkets now await the November personal consumption expenditures report next week, the Fed's preferred inflation gauge.",
+      "tipKo": "'hover just under'는 '~바로 아래에서 맴돌다', 'gauge'는 '척도, 지표'라는 뜻으로 '게이지(/ɡeɪdʒ/)'처럼 읽어요."
     },
     {
-      "id": "2026-12-15-november-ppi-core-rise",
-      "headline": "PPI November 2026: Wholesale prices fell 0.1%, but core excluding food and energy rose 0.4%",
+      "id": "2026-12-18-stock-market-third-day-rally",
+      "headline": "Nasdaq jumps 1% as market comeback continues for a third day: Live updates",
       "source": "CNBC",
-      "publishedAt": "2026-12-15",
-      "url": "https://www.cnbc.com/2026/12/15/wholesale-prices-fell-0point1percent-in-november-but-core-excluding-food-and-energy-rose-0point4percent.html",
-      "summaryKo": "11월 미국 생산자물가는 휘발유 가격 하락 덕분에 0.1% 내렸지만, 식품·에너지를 뺀 근원 물가는 0.4% 올라 예상을 웃돌았어요.",
-      "text": "U.S. wholesale prices dipped slightly in November, but underlying inflation pressures stayed surprisingly firm.\nThe headline producer price index fell zero point one percent, mostly thanks to a sharp drop in gasoline costs.\nHowever, core prices excluding food and energy jumped zero point four percent, doubling Wall Street's forecast.\nCircuit boards and electronics modules surged over thirty percent as demand for AI hardware remained intense.\nEconomists warn that lingering energy and tech supply costs could keep price pressures alive well into 2027.",
-      "tipKo": "'underlying'은 '근원적인, 기저에 깔린'이라는 뜻으로 '언덜라잉(/ˌʌndərˈlaɪɪŋ/)'처럼 읽고, 'lingering'은 '오래 남는'이라는 뜻이에요."
+      "publishedAt": "2026-12-18",
+      "url": "https://www.cnbc.com/2026/12/17/stock-market-today-live-updates.html",
+      "summaryKo": "기술주 반등에 힘입어 나스닥이 사흘 연속 상승하며 주간 강세를 보였고, 사이버보안주가 급등한 반면 마이크론은 10% 넘게 빠졌어요.",
+      "text": "U.S. stocks rose for a third straight day Friday, led by tech shares after a brutal selloff earlier this week.\nThe Nasdaq gained about one and a half percent, putting all three major averages on track for a winning week.\nCybersecurity stocks were the biggest winners as banks and agencies faced a surge in AI-powered attacks.\nMicron dropped more than ten percent on a weak forecast, weighing on chip peers like Intel and Nvidia.\nStill, worries about AI spending and interest rates leave the Nasdaq eleven percent below its record.",
+      "tipKo": "'on track for'는 '~할 것으로 예상되다, ~길에 오르다'라는 뜻이고, 'weigh on'은 '~에 부담을 주다'라는 표현이에요."
     }
   ]
 }
