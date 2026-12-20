@@ -1,57 +1,57 @@
 {
-  "updatedAt": "2026-12-19",
+  "updatedAt": "2026-12-21",
   "source": "CNBC",
   "note": "Mode 5 (경제 기사 읽기) reads from this file. Each article's `text` is a 5-sentence, 60–90 word adaptation of the linked CNBC piece, one sentence per line, so the learner reads five clean lines. A refresh run replaces `articles` and bumps `updatedAt`; ids must stay unique because echo.news.v1 stores the position.",
   "articles": [
     {
-      "id": "2026-12-17-goolsbee-ai-inflation",
-      "headline": "Chicago Fed's Goolsbee warns AI is posing 'dangerous' inflation threat",
-      "source": "CNBC",
-      "publishedAt": "2026-12-17",
-      "url": "https://www.cnbc.com/2026/12/17/ai-inflation-goolsbee-fed.html",
-      "summaryKo": "시카고 연은 굴스비 총재가 AI 데이터센터 투자발 수요 과열이 더 고질적인 인플레이션을 만들 수 있다며 '위험한' 물가 압력이라고 경고했어요.",
-      "text": "Chicago Fed President Austan Goolsbee warned Thursday that artificial intelligence is creating a more dangerous kind of inflation.\nHe said price pressures from energy and tariffs are fading, but the AI data center buildout is driving overheated demand.\nThat kind of inflation tends to be far more persistent and harder to cool down, he added.\nGoolsbee would not commit to a rate hike in January, saying the whole problem is on the inflation side.\nHe said AI cost pressure has jumped out of its lane over the past six months.",
-      "tipKo": "'overheated demand'는 '과열된 수요', 'jump out of its lane'은 '원래 영역을 벗어나다'라는 뜻이에요."
-    },
-    {
-      "id": "2026-12-17-nike-q2-earnings-miss",
-      "headline": "Nike misses earnings and revenue estimates as sales drop in all key markets",
-      "source": "CNBC",
-      "publishedAt": "2026-12-17",
-      "url": "https://www.cnbc.com/2026/12/17/nike-nke-q2-2027-earnings.html",
-      "summaryKo": "나이키가 분기 실적이 시장 예상치를 살짝 밑돌고 모든 주요 지역에서 매출이 줄었지만, 연간 전망은 그대로 유지했어요.",
-      "text": "Nike reported quarterly earnings and revenue on Thursday that narrowly missed Wall Street's expectations.\nCompanywide revenue fell eleven percent to eleven point zero two billion dollars.\nSales dropped in every major market, with North America down eight percent and Greater China plunging twenty-nine percent.\nEven so, the sportswear giant reaffirmed its full-year outlook and said its turnaround plan is on track.\nCEO Elliott Hill told analysts the company is now focused on execution and delivering the targets it set.",
-      "tipKo": "'narrowly miss'는 '간신히 빗나가다, 살짝 못 미치다'이고, 'reaffirm the outlook'은 '전망을 다시 확인하다(유지하다)'라는 뜻이에요."
-    },
-    {
-      "id": "2026-12-18-micron-earnings-chip-rally",
-      "headline": "Micron earnings test tech-fueled stock market rally",
+      "id": "2026-12-18-williams-ai-inflation-rates",
+      "headline": "New York Fed President Williams says AI-driven inflation likely will require higher interest rates",
       "source": "CNBC",
       "publishedAt": "2026-12-18",
-      "url": "https://www.cnbc.com/2026/12/18/micron-earnings-tech-stock-market.html",
-      "summaryKo": "마이크론이 1분기 매출 636억 달러로 시장 예상을 웃돌았지만 다음 분기 전망이 기대에 못 미쳐, 주가가 시간외에서 7% 넘게 빠졌어요.",
-      "text": "Micron reported a record quarter on Thursday, with revenue more than quadrupling from a year ago to sixty-three point six billion dollars.\nThe memory chip maker beat estimates and forecast about sixty-eight billion dollars in sales this quarter.\nEven so, the stock fell over seven percent in extended trading because that outlook was not strong enough for investors.\nMicron also said it expects global smartphone and laptop shipments to slow next year.\nThe report pressured a chip rally that had lifted the Nasdaq more than four percent a day earlier.",
-      "tipKo": "'quadruple'은 '네 배가 되다'라는 뜻으로 '콰드루플(/kwɒˈdruːpl/)'처럼 둘째 음절에 강세를 두고, 'in extended trading'은 '시간 외 거래에서'예요."
+      "url": "https://www.cnbc.com/2026/12/18/fed-williams-ai-inflation-interest-rates.html",
+      "summaryKo": "뉴욕 연은 윌리엄스 총재가 AI 투자·지출발 수요 충격이 물가를 밀어올려 앞으로 '다소 더 높은 금리'가 필요할 수 있다고 말했어요. 시카고 연은 굴스비와 같은 입장이지만, 금리 인하를 원하는 백악관과는 부딪혔어요.",
+      "text": "New York Fed President John Williams said Friday that artificial intelligence is creating a demand shock that is pushing prices higher.\nSpeaking on CNBC, he said AI-related investment and spending will likely require somewhat higher interest rates.\nHis view aligns with Chicago Fed's Goolsbee but clashes with the White House, which is pushing for rate cuts.\nMarkets now price in an eighty-five percent chance of another rate hike in January.\nThe Fed raised its benchmark rate a quarter point earlier this month, its second hike since September.",
+      "tipKo": "'price in'은 '시장 금리에 미리 반영하다', 'clash with'는 '~와 부딪히다'라는 뜻이고, 'a quarter point'는 0.25%포인트예요."
     },
     {
-      "id": "2026-12-18-treasury-yields-three-day-rise",
-      "headline": "Treasury yields extend 3-day rise as 10-year hovers just under 5%",
+      "id": "2026-12-18-anthropic-two-trillion-market-cap",
+      "headline": "Anthropic soars 12% to close above $2 trillion market cap for the first time",
       "source": "CNBC",
       "publishedAt": "2026-12-18",
-      "url": "https://www.cnbc.com/2026/12/18/treasury-yields-bonds-fed.html",
-      "summaryKo": "10년물 국채 금리가 3일째 올라 5% 바로 아래까지 다가섰고, 예상을 크게 웃돈 11월 수입물가와 연준의 추가 금리 인상 전망이 배경이 됐어요.",
-      "text": "Treasury yields edged higher on Friday, extending a three-day climb as investors weighed a rebound in stocks and oil.\nThe benchmark ten-year Treasury yield rose about one basis point to just under five percent.\nThe two-year yield, which reflects expectations for Fed policy, also moved up to above four point eight percent.\nInvestors also digested data showing import prices jumped zero point eight percent in November, far above forecasts.\nMarkets now await the November personal consumption expenditures report next week, the Fed's preferred inflation gauge.",
-      "tipKo": "'hover just under'는 '~바로 아래에서 맴돌다', 'gauge'는 '척도, 지표'라는 뜻으로 '게이지(/ɡeɪdʒ/)'처럼 읽어요."
+      "url": "https://www.cnbc.com/2026/12/18/anthropic-stock-ipo-market-cap.html",
+      "summaryKo": "앤트로픽 주가가 금요일 12% 급등하며 시가총액이 사상 처음 2조 달러를 넘어섰고, 월요일 나스닥-100 편입을 앞두고 있어요.",
+      "text": "Shares of Anthropic jumped twelve percent on Friday, lifting the AI company's market value above two trillion dollars for the first time.\nThe company held a record IPO in November, but the stock struggled early before rebounding.\nAnthropic is set to join the Nasdaq-100 index when the market opens on Monday.\nInvestors are also betting on its strength with business clients and its tools to defend against AI-enabled cyberattacks.\nAnalysts at Piper Sandler started covering the stock this week with an overweight rating.",
+      "tipKo": "'market cap'은 'market capitalization(시가총액)'의 줄임말로 '캡'처럼 짧게 읽고, 'overweight rating'은 '비중확대(매수의견)' 등급이에요."
     },
     {
-      "id": "2026-12-18-stock-market-third-day-rally",
-      "headline": "Nasdaq jumps 1% as market comeback continues for a third day: Live updates",
+      "id": "2026-12-19-sp500-eight-down-months-feat",
+      "headline": "The resilient S&P 500 is about to pull off a feat this year that it's never done before",
       "source": "CNBC",
-      "publishedAt": "2026-12-18",
-      "url": "https://www.cnbc.com/2026/12/17/stock-market-today-live-updates.html",
-      "summaryKo": "기술주 반등에 힘입어 나스닥이 사흘 연속 상승하며 주간 강세를 보였고, 사이버보안주가 급등한 반면 마이크론은 10% 넘게 빠졌어요.",
-      "text": "U.S. stocks rose for a third straight day Friday, led by tech shares after a brutal selloff earlier this week.\nThe Nasdaq gained about one and a half percent, putting all three major averages on track for a winning week.\nCybersecurity stocks were the biggest winners as banks and agencies faced a surge in AI-powered attacks.\nMicron dropped more than ten percent on a weak forecast, weighing on chip peers like Intel and Nvidia.\nStill, worries about AI spending and interest rates leave the Nasdaq eleven percent below its record.",
-      "tipKo": "'on track for'는 '~할 것으로 예상되다, ~길에 오르다'라는 뜻이고, 'weigh on'은 '~에 부담을 주다'라는 표현이에요."
+      "publishedAt": "2026-12-19",
+      "url": "https://www.cnbc.com/2026/12/19/sp-500-2026-eight-down-months.html",
+      "summaryKo": "S&P 500이 연초 이후 6.7% 올랐지만 12개월 중 8개월은 하락한 해가 될 전망이에요. 12월도 하락한데 연간 수익률이 플러스라면 2차대전 이후 처음이라고 해요.",
+      "text": "The S&P 500 is up six point seven percent this year, yet it is on track to end eight of twelve months lower.\nIf December also ends down and the year still finishes positive, that would be a first since World War Two.\nInvestor Joe Terranova says the market is stabilizing after a sharp three-day rebound.\nHe credits strong December earnings from Broadcom, Oracle and Micron for helping to steady stocks.\nThe index fell to its November low before rallying three point three percent last week.",
+      "tipKo": "S&P 500은 '에스 앤 피 파이브 헌드러드'로 읽고, 'in the red'는 '하락·적자 상태', 'on track to'는 '~하게 될 전망'이라는 뜻이에요."
+    },
+    {
+      "id": "2026-12-20-senate-chip-export-bills-nvidia",
+      "headline": "Senate approves chip export control bills amid Nvidia scandal, sends to House",
+      "source": "CNBC",
+      "publishedAt": "2026-12-20",
+      "url": "https://www.cnbc.com/2026/12/20/senate-passed-chip-export-control-bills-nvidia-scandal-china.html",
+      "summaryKo": "미 상원이 중국의 최첨단 AI 칩 확보를 막기 위한 칩 수출통제 법안들을 만장일치로 통과시켜 하원으로 넘겼어요. 엔비디아 스캔들 여파 속에 나온 조치예요.",
+      "text": "The Senate unanimously passed new chip export controls aimed at limiting China's access to the most advanced American AI chips.\nThe bill was supposed to ride on the annual defense bill, which failed for the first time in over sixty years.\nIt now goes to the House, which could take it up as early as next week.\nThe push comes as Nvidia faces a scandal involving CEO Jensen Huang and a customer under investigation.\nSenator Elizabeth Warren said the move keeps advanced technology out of China's hands.",
+      "tipKo": "'unanimous'는 '만장일치의'라는 뜻으로 '유내너머스(/juːˈnænɪməs/)'처럼 읽고, 'export controls'는 '수출 통제'예요."
+    },
+    {
+      "id": "2026-12-20-holiday-week-ahead-pce-gdp",
+      "headline": "3 big things we're watching in the holiday-shortened trading week ahead",
+      "source": "CNBC",
+      "publishedAt": "2026-12-20",
+      "url": "https://www.cnbc.com/investingclub/2026/12/20/3-big-things-were-watching-in-the-holiday-shortened-trading-week-ahead.html",
+      "summaryKo": "성탄절로 줄어든 이번 주에는 수요일 11월 PCE(연준이 선호하는 물가지표)와 3분기 GDP 최종치, 화요일 소비자신뢰지수와 페이첵스·KB홈 실적 발표가 예정돼 있어요.",
+      "text": "Wall Street is heading into a holiday-shortened week with a few key reports on the calendar.\nOn Wednesday, investors will get the November PCE report, the Fed's preferred inflation gauge, plus a final reading on third-quarter growth.\nEconomists expect core PCE to rise three point two percent from a year ago.\nTuesday brings a consumer confidence survey and earnings from Paychex and homebuilder KB Home.\nMarkets close early on Christmas Eve and shut for Christmas, as the Santa Claus rally window opens Thursday.",
+      "tipKo": "'holiday-shortened week'는 '휴일로 짧아진 한 주'이고, 'core PCE'는 '코어 피시이(Personal Consumption Expenditures)'라고 읽어요."
     }
   ]
 }
