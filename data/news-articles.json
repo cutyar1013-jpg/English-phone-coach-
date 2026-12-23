@@ -1,57 +1,57 @@
 {
-  "updatedAt": "2026-12-21",
+  "updatedAt": "2026-12-24",
   "source": "CNBC",
   "note": "Mode 5 (경제 기사 읽기) reads from this file. Each article's `text` is a 5-sentence, 60–90 word adaptation of the linked CNBC piece, one sentence per line, so the learner reads five clean lines. A refresh run replaces `articles` and bumps `updatedAt`; ids must stay unique because echo.news.v1 stores the position.",
   "articles": [
     {
-      "id": "2026-12-18-williams-ai-inflation-rates",
-      "headline": "New York Fed President Williams says AI-driven inflation likely will require higher interest rates",
+      "id": "2026-12-23-pce-inflation-three-year-high",
+      "headline": "Core inflation accelerated to a three-year high, Fed's preferred measure shows",
       "source": "CNBC",
-      "publishedAt": "2026-12-18",
-      "url": "https://www.cnbc.com/2026/12/18/fed-williams-ai-inflation-interest-rates.html",
-      "summaryKo": "뉴욕 연은 윌리엄스 총재가 AI 투자·지출발 수요 충격이 물가를 밀어올려 앞으로 '다소 더 높은 금리'가 필요할 수 있다고 말했어요. 시카고 연은 굴스비와 같은 입장이지만, 금리 인하를 원하는 백악관과는 부딪혔어요.",
-      "text": "New York Fed President John Williams said Friday that artificial intelligence is creating a demand shock that is pushing prices higher.\nSpeaking on CNBC, he said AI-related investment and spending will likely require somewhat higher interest rates.\nHis view aligns with Chicago Fed's Goolsbee but clashes with the White House, which is pushing for rate cuts.\nMarkets now price in an eighty-five percent chance of another rate hike in January.\nThe Fed raised its benchmark rate a quarter point earlier this month, its second hike since September.",
-      "tipKo": "'price in'은 '시장 금리에 미리 반영하다', 'clash with'는 '~와 부딪히다'라는 뜻이고, 'a quarter point'는 0.25%포인트예요."
+      "publishedAt": "2026-12-23",
+      "url": "https://www.cnbc.com/2026/12/23/pce-inflation-november.html",
+      "summaryKo": "11월 PCE 물가가 전년 대비 3.8% 올라 예상(3.7%)을 웃돌았고, 식료품·에너지를 뺀 근원 PCE는 3.4%로 3년 만에 최고치를 기록해 연준의 추가 인상 압력이 커졌어요. 3분기 GDP 확정치도 4.3% 성장을 유지했어요.",
+      "text": "Inflation stayed hot in November, keeping pressure on the Federal Reserve to keep raising interest rates.\nThe personal consumption expenditures price index rose three point eight percent from a year earlier, topping the three point seven percent forecast.\nCore PCE, which strips out food and energy, climbed to a three-year high of three point four percent.\nSeparately, the final reading on third-quarter growth confirmed the economy expanded at a four point three percent annual rate.\nMarkets still expect the Fed to raise rates again at its January meeting.",
+      "tipKo": "'strip out'은 '제외하다', 'core PCE'는 '코어 피시이(Personal Consumption Expenditures)', 'three point eight percent'는 '3.8퍼센트'라고 읽어요."
     },
     {
-      "id": "2026-12-18-anthropic-two-trillion-market-cap",
-      "headline": "Anthropic soars 12% to close above $2 trillion market cap for the first time",
+      "id": "2026-12-23-sp500-shrugs-off-hot-inflation",
+      "headline": "S&P 500 gains, shaking off a hot inflation report, as markets look to continue year-end rebound",
       "source": "CNBC",
-      "publishedAt": "2026-12-18",
-      "url": "https://www.cnbc.com/2026/12/18/anthropic-stock-ipo-market-cap.html",
-      "summaryKo": "앤트로픽 주가가 금요일 12% 급등하며 시가총액이 사상 처음 2조 달러를 넘어섰고, 월요일 나스닥-100 편입을 앞두고 있어요.",
-      "text": "Shares of Anthropic jumped twelve percent on Friday, lifting the AI company's market value above two trillion dollars for the first time.\nThe company held a record IPO in November, but the stock struggled early before rebounding.\nAnthropic is set to join the Nasdaq-100 index when the market opens on Monday.\nInvestors are also betting on its strength with business clients and its tools to defend against AI-enabled cyberattacks.\nAnalysts at Piper Sandler started covering the stock this week with an overweight rating.",
-      "tipKo": "'market cap'은 'market capitalization(시가총액)'의 줄임말로 '캡'처럼 짧게 읽고, 'overweight rating'은 '비중확대(매수의견)' 등급이에요."
+      "publishedAt": "2026-12-23",
+      "url": "https://www.cnbc.com/2026/12/22/stock-market-today-live-updates.html",
+      "summaryKo": "S&P 500이 0.6% 올라 6거래일 중 5일째 상승했고 나스닥도 0.8% 올랐어요. 뜨거운 물가 지표를 넘어서 엔비디아 등 칩주가 반등했지만, 트럼프 대통령의 칩 수출법안 거부권 행사 여부가 변수로 남았어요.",
+      "text": "The S&P 500 gained zero point six percent on Wednesday, rising for the fifth day in six as a year-end rebound continued.\nThe Nasdaq added zero point eight percent, and the Dow climbed two hundred sixty-eight points.\nInvestors looked past an unexpectedly hot inflation report and bought back chip stocks like Nvidia, which rose three percent.\nTraders are also waiting to see whether President Trump will veto the new chip export bill.\nThe market is now watching for a Santa Claus rally in the final trading days of the year.",
+      "tipKo": "'look past'는 '~을 넘어 넘기다(무시하다)', 'veto'는 '거부권을 행사하다'라는 뜻이고, 'Santa Claus rally'는 연말·연초에 주가가 오르는 계절적 현상이에요."
     },
     {
-      "id": "2026-12-19-sp500-eight-down-months-feat",
-      "headline": "The resilient S&P 500 is about to pull off a feat this year that it's never done before",
+      "id": "2026-12-23-trump-chip-bill-trade-war-warning",
+      "headline": "Trump reportedly warns AI chip export curbs risk 'large-scale trade war'",
       "source": "CNBC",
-      "publishedAt": "2026-12-19",
-      "url": "https://www.cnbc.com/2026/12/19/sp-500-2026-eight-down-months.html",
-      "summaryKo": "S&P 500이 연초 이후 6.7% 올랐지만 12개월 중 8개월은 하락한 해가 될 전망이에요. 12월도 하락한데 연간 수익률이 플러스라면 2차대전 이후 처음이라고 해요.",
-      "text": "The S&P 500 is up six point seven percent this year, yet it is on track to end eight of twelve months lower.\nIf December also ends down and the year still finishes positive, that would be a first since World War Two.\nInvestor Joe Terranova says the market is stabilizing after a sharp three-day rebound.\nHe credits strong December earnings from Broadcom, Oracle and Micron for helping to steady stocks.\nThe index fell to its November low before rallying three point three percent last week.",
-      "tipKo": "S&P 500은 '에스 앤 피 파이브 헌드러드'로 읽고, 'in the red'는 '하락·적자 상태', 'on track to'는 '~하게 될 전망'이라는 뜻이에요."
+      "publishedAt": "2026-12-23",
+      "url": "https://www.cnbc.com/2026/12/23/trump-ai-chip-exports-china-trade-war.html",
+      "summaryKo": "트럼프 대통령이 중국 AI 칩 수출을 옥죄는 법안에 거부권을 쓸 수 있다며 '대규모 무역전쟁, 그 이상을 부를 수 있다'고 경고했어요. 중국도 희토류 수출 제한을 검토 중이라는 보도가 나왔어요.",
+      "text": "President Donald Trump warned that a new bill restricting advanced AI chip exports to China could spark a large-scale trade war.\nThe House passed the Senate-approved package three hundred thirty-one to zero on Monday.\nTrump, who has ten days to sign or veto the bill, also said the chip market is crashing.\nChina is reportedly weighing new rare earth export restrictions, including an outright ban, in retaliation.\nEuropean officials and chip equipment maker ASML have also pushed back against the measure.",
+      "tipKo": "'veto'는 '거부권을 행사하다', 'in retaliation'은 '보복으로', 'outright ban'은 '전면 금지', 'rare earth'는 '희토류'라는 뜻이에요."
     },
     {
-      "id": "2026-12-20-senate-chip-export-bills-nvidia",
-      "headline": "Senate approves chip export control bills amid Nvidia scandal, sends to House",
+      "id": "2026-12-22-nvidia-credit-rating-cut-sp",
+      "headline": "Nvidia credit rating cut by S&P on potential export violations and lack of executive oversight",
       "source": "CNBC",
-      "publishedAt": "2026-12-20",
-      "url": "https://www.cnbc.com/2026/12/20/senate-passed-chip-export-control-bills-nvidia-scandal-china.html",
-      "summaryKo": "미 상원이 중국의 최첨단 AI 칩 확보를 막기 위한 칩 수출통제 법안들을 만장일치로 통과시켜 하원으로 넘겼어요. 엔비디아 스캔들 여파 속에 나온 조치예요.",
-      "text": "The Senate unanimously passed new chip export controls aimed at limiting China's access to the most advanced American AI chips.\nThe bill was supposed to ride on the annual defense bill, which failed for the first time in over sixty years.\nIt now goes to the House, which could take it up as early as next week.\nThe push comes as Nvidia faces a scandal involving CEO Jensen Huang and a customer under investigation.\nSenator Elizabeth Warren said the move keeps advanced technology out of China's hands.",
-      "tipKo": "'unanimous'는 '만장일치의'라는 뜻으로 '유내너머스(/juːˈnænɪməs/)'처럼 읽고, 'export controls'는 '수출 통제'예요."
+      "publishedAt": "2026-12-22",
+      "url": "https://www.cnbc.com/2026/12/22/nvidia-nvda-downgrade.html",
+      "summaryKo": "S&P가 엔비디아 장기 신용등급을 AA에서 AA-로 한 단계 내렸어요. 수출통제 위반 가능성과 경영진 감독 부실을 이유로 들었고, 엔비디아 주가는 4.6% 떨어졌어요.",
+      "text": "S&P Global Ratings cut Nvidia's long-term credit rating one notch to AA minus on Tuesday.\nThe agency cited potential export-control violations, ongoing investigations, and deficiencies in executive oversight.\nS&P also gave the company a negative outlook, warning the rating could be lowered again.\nNvidia shares closed down four point six percent, though the rating remains in the high end of investment grade.\nAnalysts say the move could raise borrowing costs across the broader AI sector.",
+      "tipKo": "'one notch'는 '한 단계', 'negative outlook'은 '부정적 전망', 'investment grade'는 '투자등급'이고 'AA minus'는 '에이에이 마이너스'로 읽어요."
     },
     {
-      "id": "2026-12-20-holiday-week-ahead-pce-gdp",
-      "headline": "3 big things we're watching in the holiday-shortened trading week ahead",
+      "id": "2026-12-23-anthropic-claude-5-6-wall-street",
+      "headline": "New Anthropic models impress Wall Street even as AI adoption, revenue growth slows",
       "source": "CNBC",
-      "publishedAt": "2026-12-20",
-      "url": "https://www.cnbc.com/investingclub/2026/12/20/3-big-things-were-watching-in-the-holiday-shortened-trading-week-ahead.html",
-      "summaryKo": "성탄절로 줄어든 이번 주에는 수요일 11월 PCE(연준이 선호하는 물가지표)와 3분기 GDP 최종치, 화요일 소비자신뢰지수와 페이첵스·KB홈 실적 발표가 예정돼 있어요.",
-      "text": "Wall Street is heading into a holiday-shortened week with a few key reports on the calendar.\nOn Wednesday, investors will get the November PCE report, the Fed's preferred inflation gauge, plus a final reading on third-quarter growth.\nEconomists expect core PCE to rise three point two percent from a year ago.\nTuesday brings a consumer confidence survey and earnings from Paychex and homebuilder KB Home.\nMarkets close early on Christmas Eve and shut for Christmas, as the Santa Claus rally window opens Thursday.",
-      "tipKo": "'holiday-shortened week'는 '휴일로 짧아진 한 주'이고, 'core PCE'는 '코어 피시이(Personal Consumption Expenditures)'라고 읽어요."
+      "publishedAt": "2026-12-23",
+      "url": "https://www.cnbc.com/2026/12/23/anthropic-claude-opus-sonnet-5-6-ai-adoption.html",
+      "summaryKo": "앤트로픽이 내놓은 클로드 오푸스 5.6과 소넷 5.6에 월가가 호평했어요. 제프리스는 앤트로픽을 최선호주로 재추천했고 주가는 10% 넘게 올랐지만, AI 도입률과 매출 성장은 둔화하고 있어요.",
+      "text": "Anthropic's new models, Claude Opus five point six and Sonnet five point six, impressed Wall Street this week.\nShares jumped more than ten percent after Jefferies reiterated Anthropic as its top pick.\nAnalysts praised the company's computing efficiency, which makes its models cheaper to run per task.\nStill, they warned that real-world adoption, not the technological lead, will be the ultimate test.\nGoldman Sachs data shows AI adoption across industries has stalled at about twenty-five percent.",
+      "tipKo": "'top pick'은 '최선호주', 'reiterate'는 '재차 추천하다', 'stall'은 '정체하다'라는 뜻이고 'Anthropic'은 '앤쓰로픽'처럼 읽어요."
     }
   ]
 }
